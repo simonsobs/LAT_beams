@@ -1,5 +1,6 @@
 base: nersc_atm.yaml
 root_dir: '/global/cfs/cdirs/sobs/users/skh'
+ctx_path: '/global/homes/j/jorlo/dev/LAT_Loading/ctxs/preprocess_combined_112426.yaml'
 abscal_source_list:
   - "mars"
   - "uranus"
