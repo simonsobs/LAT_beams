@@ -1828,7 +1828,7 @@ require the candidate peak to have sufficient integrated SNR within
                 <code>imap</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, (<span title="nx">nx</span>, <span title="ny">ny</span>)]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, (nx, ny)]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -1844,7 +1844,7 @@ require the candidate peak to have sufficient integrated SNR within
                 <code>ivar</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, (<span title="nx">nx</span>, <span title="ny">ny</span>)]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, (nx, ny)]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2650,7 +2650,7 @@ power spectrum.</p>
                 <code>all_fits</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nfits">nfits</span>]</code>
+                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, nfits]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2832,7 +2832,7 @@ Will have length <code>nfits</code>.</p>
                 <code>r</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nr">nr</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2848,7 +2848,7 @@ Will have length <code>nfits</code>.</p>
                 <code>y</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nr">nr</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -3081,7 +3081,7 @@ identified as hot are assigned zero inverse variance.</p>
                 <code>r</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nr">nr</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -3097,7 +3097,7 @@ identified as hot are assigned zero inverse variance.</p>
                 <code>rprof</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nr">nr</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -3627,7 +3627,7 @@ second contains the x-direction multipoles.</p>
                 <code>fits</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nfits">nfits</span>]</code>
+                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, nfits]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -3728,7 +3728,7 @@ the <code>list</code> should be a two element float list that defines the range
       <tbody>
           <tr class="doc-section-item">
 <td><code>split_vec</code></td>            <td>
-                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nfits">nfits</span>]</code>
+                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, nfits]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4191,7 +4191,7 @@ Jobs should be of jclass <code>fit_map</code>.</p>
       <tbody>
           <tr class="doc-section-item">
 <td><code>all_fits</code></td>            <td>
-                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nfits">nfits</span>]</code>
+                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, nfits]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4520,7 +4520,7 @@ initial estimates.</p>
                 <code>r</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="NDArray">NDArray</span>, <span title="n_radial">n_radial</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_radial]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4536,7 +4536,7 @@ initial estimates.</p>
                 <code>prof</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="NDArray">NDArray</span>, <span title="n_radial">n_radial</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_radial]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4552,7 +4552,7 @@ initial estimates.</p>
                 <code>prof_interp</code>
             </td>
             <td>
-                  <code><span title="typing.Callable">Callable</span>[[<span title="jaxtyping.Float">Float</span>[<span title="NDArray">NDArray</span>, <span title="n_radial">n_radial</span>]], <span title="jaxtyping.Float">Float</span>[<span title="NDArray">NDArray</span>, <span title="n_radial">n_radial</span>]]</code>
+                  <code><span title="typing.Callable">Callable</span>[[<span title="jaxtyping.Float">Float</span>[NDArray, n_radial]], <span title="jaxtyping.Float">Float</span>[NDArray, n_radial]]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4653,7 +4653,7 @@ If <code>False</code>, constrain the offset to zero.</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>r_lim</code></td>            <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="NDArray">NDArray</span>, <span title="n_valid">n_valid</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_valid]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4663,7 +4663,7 @@ If <code>False</code>, constrain the offset to zero.</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>prof_norm</code></td>            <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="NDArray">NDArray</span>, <span title="n_valid">n_valid</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_valid]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4674,7 +4674,7 @@ If <code>False</code>, constrain the offset to zero.</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>stack_prof</code></td>            <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="NDArray">NDArray</span>, <span title="n_valid">n_valid</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_valid]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5423,7 +5423,7 @@ If the SNR chech is not passed then <code>None</code> is returned.</p>
       <tbody>
           <tr class="doc-section-item">
 <td><code>radialprofile</code></td>            <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nr">nr</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5535,7 +5535,7 @@ This computes a matrix for the binning operation that can be reused.</p>
                 <code>data</code>
             </td>
             <td>
-                  <code><span title="ndarray">ndarray</span></code>
+                  <code>ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5551,7 +5551,7 @@ This computes a matrix for the binning operation that can be reused.</p>
                 <code>posmap</code>
             </td>
             <td>
-                  <code><span title="tuple">tuple</span>[<span title="ndarray">ndarray</span>, <span title="ndarray">ndarray</span>]</code>
+                  <code><span title="tuple">tuple</span>[ndarray, ndarray]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5599,7 +5599,7 @@ This computes a matrix for the binning operation that can be reused.</p>
                 <code>r</code>
             </td>
             <td>
-                  <code><span title="ndarray">ndarray</span></code>
+                  <code>ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5658,7 +5658,7 @@ generated from zero to <code>rmax</code>.</p>
       <tbody>
           <tr class="doc-section-item">
 <td><code>r</code></td>            <td>
-                  <code><span title="ndarray">ndarray</span></code>
+                  <code>ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5668,7 +5668,7 @@ generated from zero to <code>rmax</code>.</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>profile</code></td>            <td>
-                  <code><span title="ndarray">ndarray</span></code>
+                  <code>ndarray</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5678,7 +5678,7 @@ generated from zero to <code>rmax</code>.</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>R</code></td>            <td>
-                  <code><span title="scipy.sparse.csr_matrix">csr_matrix</span></code>
+                  <code>csr_matrix</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5873,7 +5873,7 @@ This uses aperture photometry to handle bias from the background of the map.</p>
                 <code>az</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nx">nx</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nx]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5889,7 +5889,7 @@ This uses aperture photometry to handle bias from the background of the map.</p>
                 <code>el</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, <span title="nx">nx</span>]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nx]</code>
             </td>
             <td>
               <div class="doc-md-description">
