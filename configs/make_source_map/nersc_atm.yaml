@@ -1,4 +1,3 @@
-test_append: "_no_off"
 map_source_list:
   - "mars"
   - "saturn"
@@ -58,6 +57,13 @@ metasplits:
   lf_only:
     - "band"
     - ["f030", "f040"]
+  daynight:
+    - "hour"
+    - day: [12.0, 20.0]
+      night: [0.0, 8.0]
+      dawn_dusk:
+        - [8.0, 12.0]
+        - [20.0, 24.0]
 split_by:
   # - "tube_slot+lf_only+band"
   # - "source+band"
@@ -65,11 +71,13 @@ split_by:
   # - "nojup+band"
   # - "tube_slot+band"
   # - "source+tube_slot+band"
-  - "mainsrc+tube_slot+band"
+  # - "mainsrc+tube_slot+band"
   # - "nojup+tube_slot+band"
-#   - "source+array+band"
-#   - "mainsrc+array+band"
-#   - "nojup+array+band"
+  - "daynight+mainsrc+band"
+  - "daynight+mainsrc+tube_slot+band"
+  - "daynight+nojup+band"
+  - "daynight+nojup+tube_slot+band"
+  - "daynight+lf_only+tube_slot+band"
 # det_splits:
 #   - inout0
 #   - inout1

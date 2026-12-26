@@ -721,12 +721,45 @@ def _get_vec(spl, fits, ctx, round_to):
     return split_vec
 
 
+def _get_metasplit_vec(spl, fits, ctx, round_to, metasplits):
+    col, groups = metasplits[spl]
+    split_vec = _get_vec(col, fits, ctx, round_to)
+    if not isinstance(groups, dict):
+        groups = {spl: groups}
+    result = np.full(len(split_vec), "NOMATCH", dtype=object)
+    for name, vals in groups.items():
+        vals_arr = np.asarray(vals)
+        if (
+            vals_arr.ndim == 2
+            and vals_arr.shape[1] == 2
+            and np.issubdtype(vals_arr.dtype, np.floating)
+        ):
+            svf = split_vec.astype(float)
+            msk = np.any(
+                (svf[:, None] >= vals_arr[:, 0]) & (svf[:, None] < vals_arr[:, 1]),
+                axis=1,
+            )
+        elif (
+            vals_arr.ndim == 1
+            and len(vals_arr) == 2
+            and np.issubdtype(vals_arr.dtype, np.floating)
+        ):
+            svf = split_vec.astype(float)
+            msk = (svf >= vals_arr[0]) & (svf < vals_arr[1])
+        else:
+            msk = np.isin(split_vec, vals)
+        result[msk & (result == "NOMATCH")] = name
+    return result.astype(str)
+
+
 def get_split_vec(
     fits: Shaped[np.ndarray, "nfits"],
     split: str,
     ctx: Context,
     round_to: int = 2,
-    metasplits: dict[str, tuple[str, list[str]]] = {},
+    metasplits: dict[
+        str, tuple[str, list[str | float] | dict[str, list[str | float]]]
+    ] = {},
 ) -> Shaped[np.ndarray, "nfits"]:
     """
     Get an array of metadata to split fits by.
@@ -737,29 +770,32 @@ def get_split_vec(
         The fits to get values from.
         See `load_beam_fits_from_jobs` for details on the structure.
     split : str
-        List of collumns in `fits` or the obsdb to split by,
-        should be one string with `+` to seperate collumn names.
+        List of columns in `fits` or the obsdb to split by,
+        separated by `+`.
     ctx : Context
         Context used to lookup values from the obsdb.
     round_to : int
-        How many decimal places to round numeric collumns to.
-    metasplits : dict[str, tuple[str, list[str | float]]]
-        A method of defining a collumn that matches against values
-        from a normal split collumn. Each entry should have some `name`
+        How many decimal places to round numeric columns to.
+    metasplits : dict[str, tuple[str, list[str | float] | dict[str, list[str | float]]]]
+        A method of defining a column that matches against values
+        from a normal split column. Each entry should have some `name`
         as the key, which then maps to a tuple. The first element of
         the tuple should be the split we are matching against and the
-        second should be a list of values to match. In the output split_vec
-        anything that matches will have `name` in the split and anything
-        that does not match will have `NOMATCH`.
-        If you want to match against a numeric range instaed then
-        the `list` should be a two element float list that defines the range
-        `[low, high)`.
+        second should be either a list of values to match or a dictionary
+        of named lists of values to match. If a list is provided, anything
+        that matches will have `name` in the output split_vec and anything
+        that does not match will have `NOMATCH`. If a dictionary is provided,
+        matching values will instead have the corresponding dictionary key
+        in the output split_vec. If multiple lists match, the first match
+        is used. If you want to match against a numeric range instead,
+        the `list` should be a two element float list that defines the
+        range `[low, high)`.
 
     Returns
     -------
     split_vec : Shaped[np.ndarray, "nfits"]
-        Array of strings containing the values from the split collumns.
-        Values are in the same order as `split` and are seperated by `+`s.
+        Array of strings containing the values from the split columns.
+        Values are in the same order as `split` and separated by `+`.
     """
     if fits.dtype.names is None:
         raise ValueError("Unknown fits format!")
@@ -768,26 +804,11 @@ def get_split_vec(
     split_vecs = []
     for spl in split.split("+"):
         if spl in metasplits:
-            # Structure of metasplits name -> (spl, (vals))
-            split_vec = _get_vec(metasplits[spl][0], fits, ctx, round_to)
-            split_vec = split_vec.astype(
-                f"U{max(len(spl), 7, int(split_vec.dtype.itemsize/4))}"
-            )
-            if (
-                len(metasplits[spl][1]) == 2
-                and np.array(metasplits[spl][1]).dtype == float
-            ):
-                svf = split_vec.astype(float)
-                msk = (svf >= metasplits[spl][1][0]) * (svf < metasplits[spl][1][1])
-            else:
-                msk = np.isin(split_vec, metasplits[spl][1])
-            split_vec[msk] = spl
-            split_vec[~msk] = "NOMATCH"
+            split_vec = _get_metasplit_vec(spl, fits, ctx, round_to, metasplits)
         else:
             split_vec = _get_vec(spl, fits, ctx, round_to)
-        split_vecs += [split_vec.astype(str)]
+        split_vecs.append(split_vec.astype(str))
     split_vecs = np.column_stack(split_vecs)
-
     return np.array(["+".join(v) for v in split_vecs])
 
 
