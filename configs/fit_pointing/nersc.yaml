@@ -31,6 +31,7 @@ lp_fc: 20
 
 min_hits: 1
 svd_modes: 10
+svd_iters: 2
 min_dets: 10
 
 filter_for_sources: True

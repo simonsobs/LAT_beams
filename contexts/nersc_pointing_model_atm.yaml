@@ -1,22 +1,25 @@
 tags:
-  basedir:  /global/cfs/cdirs/sobs/metadata/lat
-  manifestdir: /global/cfs/cdirs/sobs/metadata/lat/manifests/
+  so_data: '{so_root}/data'
+  basedir: '{so_root}/metadata/lat'
+  manifestdir: '{basedir}/manifests'
 
 imports:
   - sotodlib.io.load_book
   - sotodlib.io.metadata
 
 obsfiledb: '{basedir}/lat_obsfiledb_local.sqlite'
-obsdb: '/global/cfs/cdirs/sobs/users/mhasse/work/250514/enhanced_obsdbs/lat_obsdb_251114m.sqlite' #'{basedir}/lat_obsdb_240911m_local.sqlite'
+obsdb: '/global/cfs/cdirs/sobs/users/mhasse/work/250514/enhanced_obsdbs/lat_obsdb_251114m.sqlite'
+geometries: '{so_root}/metadata/ancil/geometry_20261020r1'
+ephemerides: '{so_root}/metadata/ancil/ephemerides_260923r1'
 
+obsfiledb.prefix: '{so_data}'
 obs_loader_type: 'obs-book'
 obs_colon_tags: [wafer.bandpass, wafer_slot]
 
 metadata:
   - db: '{manifestdir}/smurf_detsets/v0/smurf_detset_info_local.sqlite'
-    name: 'smurf'
+    label: smurf
     det_info: true
-    on_missing: trim
   - db: '{manifestdir}/det_match/lat_det_match_260520m/assignment_local.sqlite'
     label: assignment
     det_info: true
@@ -36,14 +39,15 @@ metadata:
     load_fields:
       - 'dets:readout_id'
       - 'wafer_slot': 'dets:wafer.wafer_slot'
-  - db: '/global/cfs/cdirs/sobs/users/skh/data/pointing/metadata/lat/manifests/pointing_model/lat_pointing_model_260423r2/db.sqlite'
+    on_missing: trim
+  - db: '{manifestdir}/pointing_model/lat_pointing_model_260423r2/db_local.sqlite'
     label: pointing_model
     unpack: pointing_model
-  - db: '/global/cfs/cdirs/sobs/users/skh/data/pointing/metadata/lat/manifests/focal_plane/lat_focal_plane_250810r6/db.sqlite'
+  - db: '{manifestdir}/focal_plane/lat_focal_plane_250810r6/db_local.sqlite'
     label: focal_plane
     unpack: focal_plane
-    on_missing: trim 
-  - db: '{manifestdir}/relcal/lat_relcal_260804/db_local.sqlite'
+    on_missing: fail
+  - db: '{manifestdir}/relcal/lat_relcal_261118r1/db_local.sqlite'
     label: relcal
     unpack: relcal
     on_missing: trim

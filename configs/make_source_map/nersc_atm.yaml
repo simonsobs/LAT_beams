@@ -1,3 +1,4 @@
+test_append: "_no_off"
 map_source_list:
   - "mars"
   - "saturn"
@@ -23,6 +24,7 @@ ctx_path: 'contexts/nersc_pointing_model_atm.yaml'
 start_time: 1749600000 
 stop_time: 20000000000 
 n_med: 3
+n_modes: 50 
 map_mask_size: .2
 search_mask:
   shape: "circle"
@@ -31,9 +33,9 @@ search_mask:
     - 0.
     - 0.5
 epochs:
-    - [1749600000, 1756699200]
+    # - [1749600000, 1756699200]
     - [1756699200, 1767243600]
-    - [1777213800, 200000000000]
+    # - [1777213800, 200000000000]
 append: "atm_relcal"
 cgiters_single: 0
 cgiters_full: 200
@@ -57,17 +59,17 @@ metasplits:
     - "band"
     - ["f030", "f040"]
 split_by:
-  - "tube_slot+lf_only+band"
-  - "source+band"
-  - "mainsrc+band"
-  - "nojup+band"
-  - "tube_slot+band"
-  - "source+tube_slot+band"
+  # - "tube_slot+lf_only+band"
+  # - "source+band"
+  # - "mainsrc+band"
+  # - "nojup+band"
+  # - "tube_slot+band"
+  # - "source+tube_slot+band"
   - "mainsrc+tube_slot+band"
-  - "nojup+tube_slot+band"
+  # - "nojup+tube_slot+band"
 #   - "source+array+band"
 #   - "mainsrc+array+band"
 #   - "nojup+array+band"
-det_splits:
-  - inout0
-  - inout1
+# det_splits:
+#   - inout0
+#   - inout1
