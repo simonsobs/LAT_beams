@@ -396,10 +396,23 @@ def process_one_map(
             irat = np.median(ivar_smooth[vm]) / np.std(ivar_smooth[vm])
 
         prof = (fit["aman"].rprof.value - fit["aman"].bessel.off.value) / norm
+        r_rad = fit["aman"].r.to(u.radian).value
+        z_idx = np.where(prof < 0)[0]
+        if len(z_idx) > 0.1 * len(prof):
+            if r_rad[z_idx[0]] < 0.25 * ext_rad:
+                r_as = fit["aman"].r.to(u.arcsecond).value
+                return (
+                    fjobstr,
+                    fjob.tags["split"],
+                    map_type,
+                    f'{fjobstr} ({mjob.tags['source']}) goes negetive in core ({r_as[z_idx[0]]} ")! Skipping!',
+                    debug,
+                )
+            prof[z_idx[0] :] = 0
         wn, cn, ps2d, lmap, hot, theta = bu.get_map_noise(
             imap[0],
             ivar[0],
-            fit["aman"].r.to(u.radian).value,
+            r_rad,
             prof,
             ext_rad,
             cfg.n_lmin,
