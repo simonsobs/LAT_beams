@@ -152,7 +152,7 @@ def empirical_profile_covariance(
         Radial coordinates corresponding to the profile bins, in radians.
     lmax : int
         Maximum multipole for the beam window function.
-    n_modes : int, optional
+    n_modes : int, default: -1
         Number of covariance modes to retain in `profile_modes` and
         `bl_modes`. If <= 0, all modes are retained.
 
@@ -269,10 +269,10 @@ def estimate_noise_ps2d(
         Optional apodization window. If `None`, a binary validity window
         is constructed from `residual` and `ivar`. Otherwise, the supplied
         window is multiplied by the validity mask.
-    smooth_scale : float, default=1.0
+    smooth_scale : float, default: 1.0
         Dimensionless multiplier for the beam-derived spectral smoothing
         width.
-    floor_fraction : float, default=1e-3
+    floor_fraction : float, default: 1e-3
         Minimum spectral power as a fraction of the estimated white-noise
         reference level. Must be positive.
 

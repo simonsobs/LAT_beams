@@ -100,7 +100,7 @@ from healpy.sphtfunc import beam2bl
 from jaxtyping import Float
 from np_cache import np_lru_cache
 from numpy.typing import NDArray
-from pixell import enmap
+from pixell import curvedsky, enmap
 from pixell.enmap import ndmap
 from scipy.interpolate import PchipInterpolator
 from sotodlib.core import AxisManager, IndexAxis, LabelAxis
@@ -113,6 +113,27 @@ from .cov import (
     estimate_noise_ps2d,
     invscale,
 )
+
+
+def _bessel_core_matrix(
+    r: Float[NDArray, "n_pixels"],
+    theta: Float[NDArray, "n_pixels"],
+    ell_max: float,
+    n_bessel: int,
+    idx: NDArray[np.integer],
+) -> Float[NDArray, "n_pixels n_core"]:
+    """Construct Bessel/multipole columns in the order specified by `idx`."""
+    terms = np.column_stack(
+        [
+            cast(NDArray[np.floating], bessel_term_cached(r, ell_max, n))
+            for n in range(n_bessel)
+        ]
+    )
+    X = np.empty((len(r), len(idx)))
+    for j, (n0, n1, m, term) in enumerate(idx):
+        angular = 1.0 if m == 0 else (np.sin(m * theta) if term else np.cos(m * theta))
+        X[:, j] = terms[:, n0] * terms[:, n1] * angular
+    return np.nan_to_num(X, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
 
 
 def solve_linear_system(
@@ -1011,44 +1032,18 @@ def fit_bessel_map(
 
     triu_indices = np.triu_indices(n_bessel)
 
-    # Construct the Bessel basis once for all fitting pixels.
-    b_terms = np.column_stack(
-        [
-            cast(NDArray[np.floating], bessel_term_cached(r_fit, ell_max, n))
-            for n in range(n_bessel)
-        ]
-    )
-    base_beams = b_terms[:, triu_indices[0]] * b_terms[:, triu_indices[1]]
-
-    base_beams = np.nan_to_num(
-        base_beams,
-        copy=False,
-        nan=0.0,
-        posinf=0.0,
-        neginf=0.0,
-    )
-
     # Construct the unweighted core design matrix.
     idx_list = []
-    X_cols = []
-
-    for pair_idx, (n0, n1) in enumerate(zip(triu_indices[0], triu_indices[1])):
-        base_beam = base_beams[:, pair_idx]
-
+    for n0, n1 in zip(*triu_indices):
         for m in range(n_multipoles):
             if m in skip_set:
                 continue
-
-            if m == 0:
-                idx_list.append((n0, n1, 0, 0))
-                X_cols.append(base_beam)
-            else:
-                idx_list.append((n0, n1, m, 0))
-                X_cols.append(base_beam * cos_m_theta[m - 1])
+            idx_list.append((n0, n1, m, 0))
+            if m > 0:
                 idx_list.append((n0, n1, m, 1))
-                X_cols.append(base_beam * sin_m_theta[m - 1])
-
-    B_core = np.column_stack(X_cols)
+    B_core = _bessel_core_matrix(
+        r_fit, theta_fit, ell_max, n_bessel, np.asarray(idx_list, dtype=int)
+    )
     n_core = B_core.shape[1]
     B = np.column_stack([B_core, np.ones_like(r_fit)])
     n_linear = B.shape[1]
@@ -1828,6 +1823,124 @@ def build_model_jacobian_from_fit(
     return J_map
 
 
+def _qu_to_eb(
+    qu: Float[ndmap, "2 ny nx"],
+    lmax: int,
+) -> Float[ndmap, "2 ny nx"]:
+    r"""
+    Convert Q/U leakage maps to E/B scalar maps with spherical harmonics.
+
+    The input Q/U maps are analyzed as a spin-2 field, and the resulting
+    E/B coefficients are synthesized as two spin-0 maps on the original
+    geometry. Finite-patch boundaries can cause E/B mixing.
+
+    Parameters
+    ----------
+    qu : Float[ndmap, "2 ny nx"]
+        Input Q/U maps with the same polarization convention as `curvedsky`.
+    lmax : int
+        Maximum spherical harmonic multipole.
+
+    Returns
+    -------
+    eb : Float[ndmap, "2 ny nx"]
+        E/B scalar maps on the input geometry.
+    """
+    alm = curvedsky.map2alm(qu, lmax=lmax, spin=[2])
+    eb = enmap.zeros(qu.shape, qu.wcs, dtype=np.float64)
+    curvedsky.alm2map(alm, eb, spin=[0, 0])
+    return eb
+
+
+def _bessel_pol_profile_covariance(
+    tfit: AxisManager,
+    polfit: AxisManager,
+    posmap: Float[ndmap, "2 ny nx"],
+    R: NDArray[np.floating],
+    radial_centers: Float[NDArray, "n_radial"],
+    lmax: int,
+    n_modes: int,
+    profile_norm: float,
+) -> AxisManager:
+    r"""
+    Propagate joint Q/U coefficient covariance into E/B radial profiles.
+
+    The fitted Q/U maps are Fourier-rotated into E/B before azimuthal
+    averaging. For each retained covariance eigenmode, the same linear
+    map-to-E/B-to-profile operator is applied, preserving E/B
+    cross-covariance. Profiles are normalized by the fixed T peak.
+    The covariance is conditional on the temperature fit and does not
+    include uncertainty in that normalization or in the T geometry.
+
+    Returns
+    -------
+    out : AxisManager
+        Contains E/B `profile`, `profile_cov`, `profile_sigma`,
+        `profile_modes`, `bl`, `bl_cov`, `bl_sigma`, and `bl_modes`.
+        The covariance matrices have shape `(2, n_radial, 2, n_radial)`
+        or `(2, lmax+1, 2, lmax+1)`, respectively.
+    """
+    if not np.isfinite(profile_norm) or profile_norm == 0:
+        raise ValueError("Temperature peak normalization must be finite and nonzero.")
+    X, _, _ = _pol_design_matrix(posmap, tfit, bool(polfit.fit_wing))
+    coeff = np.asarray(polfit.linear_coeffs.value)
+    n_linear = coeff.shape[1]
+    ny, nx = posmap.shape[-2:]
+    model = enmap.ndmap((X @ coeff.T).T.reshape(2, ny, nx), posmap.wcs)
+    eb = _qu_to_eb(model, lmax)
+    profile = np.stack([R @ np.asarray(eb[i]).ravel() for i in range(2)]) / profile_norm
+
+    cov = np.asarray(polfit.full_cov)
+    if cov.shape != (2 * n_linear, 2 * n_linear):
+        raise ValueError("Polarization coefficient covariance has incompatible shape.")
+    evals, evecs = np.linalg.eigh(0.5 * (cov + cov.T))
+    order = np.argsort(evals)[::-1]
+    evals, evecs = np.maximum(evals[order], 0), evecs[:, order]
+    if n_modes > 0:
+        evals, evecs = evals[:n_modes], evecs[:, :n_modes]
+    n_actual = len(evals)
+    profile_modes = np.empty((2, len(radial_centers), n_actual))
+    for k in range(n_actual):
+        delta = (X @ (evecs[:, k] * np.sqrt(evals[k])).reshape(2, n_linear).T).T
+        delta = enmap.ndmap(delta.reshape(2, ny, nx), posmap.wcs)
+        eb_delta = _qu_to_eb(delta, lmax)
+        for comp in range(2):
+            profile_modes[comp, :, k] = (
+                R @ np.asarray(eb_delta[comp]).ravel() / profile_norm
+            )
+
+    profile_cov = np.einsum("ark,bsk->arbs", profile_modes, profile_modes)
+    profile_sigma = np.sqrt(np.sum(profile_modes**2, axis=-1))
+    ell = np.arange(lmax + 1)
+    bl = np.stack([beam2bl(profile[i], radial_centers, lmax=lmax) for i in range(2)])
+    bl_modes = np.empty((2, len(ell), n_actual))
+    for comp in range(2):
+        for k in range(n_actual):
+            bl_modes[comp, :, k] = beam2bl(
+                profile_modes[comp, :, k], radial_centers, lmax=lmax
+            )
+    bl_cov = np.einsum("alk,bmk->albm", bl_modes, bl_modes)
+    bl_sigma = np.sqrt(np.sum(bl_modes**2, axis=-1))
+    pol_ax = LabelAxis("pol", ["E", "B"])
+    r_ax = IndexAxis("r", len(radial_centers))
+    ell_ax = IndexAxis("ell", len(ell))
+    mode_ax = IndexAxis("mode", n_actual)
+    out = AxisManager(pol_ax, r_ax, ell_ax, mode_ax)
+    out.wrap("r", 3600 * np.rad2deg(radial_centers), [(0, "r")])
+    out.wrap("ell", ell, [(0, "ell")])
+    out.wrap("profile", profile, [(0, "pol"), (1, "r")])
+    out.wrap("profile_sigma", profile_sigma, [(0, "pol"), (1, "r")])
+    out.wrap("profile_modes", profile_modes, [(0, "pol"), (1, "r"), (2, "mode")])
+    out.wrap("profile_cov", profile_cov, [(0, "pol"), (1, "r"), (2, "pol"), (3, "r")])
+    out.wrap("bl", bl, [(0, "pol"), (1, "ell")])
+    out.wrap("bl_sigma", bl_sigma, [(0, "pol"), (1, "ell")])
+    out.wrap("bl_modes", bl_modes, [(0, "pol"), (1, "ell"), (2, "mode")])
+    out.wrap("bl_cov", bl_cov, [(0, "pol"), (1, "ell"), (2, "pol"), (3, "ell")])
+    out.wrap("n_modes", n_actual)
+    out.wrap("profile_norm", profile_norm)
+    return out
+
+
 def bessel_profile_covariance(
     fit: AxisManager,
     posmap: Float[ndmap, "2 nx ny"],
@@ -1838,6 +1951,7 @@ def bessel_profile_covariance(
     fits: Optional[list[AxisManager]] = None,
     ext_rad: float = np.inf,
     empir_from_model: bool = True,
+    polfit: Optional[AxisManager] = None,
 ) -> tuple[AxisManager, Float[ndmap, "nx ny"], Optional[AxisManager]]:
     r"""
     Propagate the full fit and covariance into a radial beam profile and b_l and their covariances.
@@ -1889,6 +2003,11 @@ def bessel_profile_covariance(
         If True compute the empirical covariance from the per-obs models.
         If False use the data profiles instead.
 
+    polfit : Optional[AxisManager], default: None
+        Joint Q/U fit returned by `fit_bessel_pol_map`. If supplied,
+        the E/B profiles and their joint covariance are saved in `out.pol`.
+        The polarization coefficient covariance must be available.
+
     Returns
     -------
     prof_cov : AxisManager
@@ -1924,7 +2043,6 @@ def bessel_profile_covariance(
     evals, evecs = evals[order], evecs[:, order]
     evals = np.maximum(evals, 0.0)
     if n_modes > 0:
-        n_modes = min(n_modes, len(evals))
         evals, evecs = evals[:n_modes], evecs[:, :n_modes]
 
     xi0 = float(cast(u.Quantity, fit.xi0).to(u.rad).value)
@@ -2001,15 +2119,14 @@ def bessel_profile_covariance(
         r_flat,
     )
     J_r = R @ J_map
-    # offset_idx = n_core
-    # J_q = J_r.copy()
-    # J_q[:, offset_idx] -= 1.0
-    # J_n = J_map[peak].copy()
-    # J_n[offset_idx] -= 1.0
-    # q = profile * profile_norm
-    # J_profile = ( J_q / profile_norm - (q[:, None] / profile_norm**2) * J_n[None, :])
-    # C_profile = J_profile @ full_cov @ J_profile.T
-    C_profile = J_r @ full_cov @ J_r.T
+    # Propagate the normalization by the fitted peak and background.
+    offset_idx = n_linear - 1
+    J_q = J_r.copy()
+    J_q[:, offset_idx] -= 1.0
+    J_n = J_map[peak].copy()
+    J_n[offset_idx] -= 1.0
+    J_profile = (J_q - profile[:, None] * J_n[None, :]) / profile_norm
+    C_profile = J_profile @ full_cov @ J_profile.T
     evals_prof, evecs_prof = np.linalg.eigh(C_profile)
     order = np.argsort(evals_prof)[::-1]
     evals_prof = evals_prof[order]
@@ -2041,6 +2158,7 @@ def bessel_profile_covariance(
         IndexAxis("ell", len(ell)),
         IndexAxis("mode", n_modes_actual),
         IndexAxis("param", len(p)),
+        IndexAxis("param_mode", len(evals)),
     ]
     out = AxisManager(*axes)
 
@@ -2052,17 +2170,31 @@ def bessel_profile_covariance(
     out.wrap("bl", bl, [(0, "ell")])
     out.wrap("bl_sigma", bl_sigma, [(0, "ell")])
     out.wrap("bl_modes", bl_modes, [(0, "ell"), (1, "mode")])
-    out.wrap("cov_eigenvalues", evals, [(0, "mode")])
-    out.wrap("cov_eigenvectors", evecs, [(0, "param"), (1, "mode")])
+    out.wrap("cov_eigenvalues", evals, [(0, "param_mode")])
+    out.wrap("cov_eigenvectors", evecs, [(0, "param"), (1, "param_mode")])
     out.wrap("profile_norm", profile_norm)
     out.wrap("lmax", lmax)
     out.wrap("n_modes", n_modes_actual)
+    if polfit is not None:
+        out.wrap(
+            "pol",
+            _bessel_pol_profile_covariance(
+                fit,
+                polfit,
+                posmap,
+                R,
+                radial_centers,
+                lmax,
+                n_modes,
+                profile_norm,
+            ),
+        )
 
     out_empir = None
     if fits is not None and len(fits) > 1:
         prof_interp = PchipInterpolator(radial_centers, profile)
         r_use = radial_centers
-        if not model:
+        if not empir_from_model:
             r_use = radial_centers[radial_centers < ext_rad]
         profiles = np.empty((len(fits), len(r_use)))
         for i, aman in enumerate(fits):
@@ -2079,7 +2211,7 @@ def bessel_profile_covariance(
                 fmodel /= norm
                 prof_raw = R @ fmodel.ravel()
                 prof_raw[0] = 1
-                r_raw = r_use
+                r_raw = radial_centers
             else:
                 prof_raw = (aman_i.rprof.value - aman_i.bessel.off.value) / norm  # type: ignore
                 r_raw = aman_i.r.to(u.rad).value  # type: ignore
@@ -2094,4 +2226,244 @@ def bessel_profile_covariance(
         if out_empir is not None:
             out_empir.wrap("from_model", empir_from_model)
 
-    return out, cast(ndmap, model - off), out_empir
+    return out, cast(ndmap, model - float(np.asarray(fit.off.value))), out_empir
+
+
+def _pol_design_matrix(
+    posmap: Float[ndmap, "2 ny nx"],
+    tfit: AxisManager,
+    fit_wing: bool = True,
+) -> tuple[Float[NDArray, "ny*nx n_linear"], NDArray[np.integer], int]:
+    r"""
+    Construct the linear polarization design matrix using the fitted
+    temperature center, Bessel basis and wing transition.
+
+    The columns are `(1-w) B_j(r,theta)`, optionally followed by
+    `w F_k(theta)/r**3`, and finally a constant offset. The Bessel
+    coefficient ordering is inherited from `tfit.bessel_idx`.
+
+    Returns
+    -------
+    X : Float[NDArray, "ny*nx n_linear"]
+        Unweighted design matrix, flattened in map pixel order.
+    idx : NDArray[np.integer]
+        Core coefficient indices `(n0, n1, m, term)`.
+    n_wing : int
+        Number of signed wing columns.
+    """
+    xi0 = float(cast(u.Quantity, tfit.xi0).to_value(u.rad))
+    eta0 = float(cast(u.Quantity, tfit.eta0).to_value(u.rad))
+    ell_max = float(cast(u.Quantity, tfit.ell_max).value)
+    params = np.asarray(tfit.wing_params.value)
+    n_ang = (len(params) - 1) // 2
+    idx = np.asarray(tfit.bessel_idx, dtype=int)
+    eta, xi = posmap
+    xi_rel = np.asarray(xi - xi0).ravel()
+    eta_rel = np.asarray(eta - eta0).ravel()
+    r = np.hypot(xi_rel, eta_rel)
+    theta = np.arctan2(eta_rel, xi_rel)
+    F = np.empty((len(r), n_ang))
+    F[:, 0] = 1
+    for m in range(1, (n_ang + 1) // 2):
+        F[:, 2 * m - 1] = np.cos(m * theta)
+        F[:, 2 * m] = np.sin(m * theta)
+    _, wing_weight = fast_wing_transition(
+        r, params[:n_ang], params[n_ang : 2 * n_ang], params[-1], F
+    )
+    core = _bessel_core_matrix(r, theta, ell_max, tfit.amps.shape[0], idx)
+    core *= (1 - wing_weight)[:, None]
+    cols = [core]
+    if fit_wing:
+        cols.append(wing_weight[:, None] * F / np.maximum(r[:, None], 1e-5) ** 3)
+    cols.append(np.ones((len(r), 1)))
+    return np.column_stack(cols), idx, n_ang if fit_wing else 0
+
+
+def bessel_pol_beam(
+    posmap: Float[ndmap, "2 ny nx"],
+    tfit: AxisManager,
+    polfit: AxisManager,
+) -> Float[ndmap, "2 ny nx"]:
+    r"""
+    Evaluate the fitted signed Q/U leakage beams.
+
+    Parameters
+    ----------
+    posmap : Float[ndmap, "2 ny nx"]
+        Beam coordinates `(eta, xi)` in radians.
+    tfit : AxisManager
+        Temperature fit returned by `fit_bessel_map`.
+    polfit : AxisManager
+        Joint polarization fit returned by `fit_bessel_pol_map`.
+
+    Returns
+    -------
+    model : Float[ndmap, "2 ny nx"]
+        Q/U leakage model in input map units, including fitted offsets.
+    """
+    X, _, _ = _pol_design_matrix(posmap, tfit, bool(polfit.fit_wing))
+    coeff = np.asarray(polfit.linear_coeffs.value)
+    model = (X @ coeff.T).T.reshape((2,) + posmap.shape[-2:])
+    return enmap.ndmap(model, posmap.wcs)
+
+
+def fit_bessel_pol_map(
+    imap: Float[ndmap, "3 ny nx"],
+    icov: Float[ndmap, "3 3 ny nx"],
+    posmap: Float[ndmap, "2 ny nx"],
+    tfit: AxisManager,
+    tmodel: Float[ndmap, "ny nx"],
+    map_units: str = "pW",
+    fit_wing: bool = True,
+    linear_ridge: float = 1e-6,
+    wing_ridge: float = 1e-4,
+    mask_size: float = np.inf,
+    calc_cov: bool = True,
+) -> tuple[AxisManager, Float[ndmap, "2 ny nx"]]:
+    r"""
+    Fit temperature-to-polarization leakage with fixed T-beam geometry.
+
+    Fits Q and U jointly using the full per-pixel TQU precision matrix.
+    With the temperature residual fixed, the conditional objective is
+
+    $$
+    \chi^2 = \sum_i (d_i-m_i)^T W_i(d_i-m_i),
+    $$
+
+    where the T component of `m` is `tmodel`, and the Q/U components
+    are linear in their Bessel-core, signed-wing and offset coefficients.
+    The Q/U normal matrix uses the polarization block of `W`, while its
+    right-hand side includes the cross term `W_{PT}(T-tmodel)`.
+    No positivity constraint is applied to polarization leakage.
+
+    Parameters
+    ----------
+    imap : Float[ndmap, "3 ny nx"]
+        Observed `(T, Q, U)` maps for an unpolarized source.
+    icov : Float[ndmap, "3 3 ny nx"]
+        Per-pixel inverse covariance in TQU component order.
+    posmap : Float[ndmap, "2 ny nx"]
+        Position maps `(eta, xi)` in radians.
+    tfit : AxisManager
+        Temperature fit returned by `fit_bessel_map`.
+    tmodel : Float[ndmap, "ny nx"]
+        Fitted temperature model, including its offset.
+    map_units : str, default: "pW"
+        Units of fitted Q/U coefficients.
+    fit_wing : bool, default: True
+        Include independent signed Q/U wing Fourier coefficients.
+    linear_ridge : float, default: 1e-6
+        Ridge on column-normalized core coefficients.
+    wing_ridge : float, default: 1e-4
+        Ridge on column-normalized signed wing coefficients.
+    mask_size : float, default: np.inf
+        Maximum fit radius in radians, relative to the T-fit center.
+    calc_cov : bool, default: True
+        Store the inverse regularized normal matrix as `full_cov`.
+        This is conditional on the fixed temperature geometry/model and
+        assumes the supplied precision matrix is absolutely calibrated.
+
+    Returns
+    -------
+    polfit : AxisManager
+        Contains `linear_coeffs` with shape `(2, n_linear)`, `amps`,
+        `wing_coeffs`, `off`, `chi2`, `dof`, and optionally `full_cov`.
+    model : Float[ndmap, "2 ny nx"]
+        Best-fit Q/U maps, including offsets.
+    """
+    if imap.shape[0] != 3 or icov.shape[:2] != (3, 3):
+        raise ValueError("Expected TQU map and 3x3 inverse covariance.")
+    if (
+        imap.shape[-2:] != posmap.shape[-2:]
+        or icov.shape[-2:] != imap.shape[-2:]
+        or tmodel.shape != imap.shape[-2:]
+    ):
+        raise ValueError("Map geometries are incompatible.")
+    if linear_ridge < 0 or wing_ridge < 0:
+        raise ValueError("Ridge strengths must be nonnegative.")
+    X, idx, n_wing = _pol_design_matrix(posmap, tfit, fit_wing)
+    n_core = len(idx)
+    n_linear = X.shape[1]
+    eta, xi = posmap
+    xi0 = float(cast(u.Quantity, tfit.xi0).to_value(u.rad))
+    eta0 = float(cast(u.Quantity, tfit.eta0).to_value(u.rad))
+    r = np.hypot(xi - xi0, eta - eta0).ravel()
+    data = np.asarray(imap).reshape(3, -1).T
+    W = np.asarray(icov, dtype=float).reshape(3, 3, -1).transpose(2, 0, 1).copy()
+    W = 0.5 * (W + W.transpose(0, 2, 1))
+    rt = data[:, 0] - np.asarray(tmodel).ravel()
+    valid = (
+        (r < mask_size)
+        & np.all(np.isfinite(data), axis=1)
+        & np.isfinite(rt)
+        & np.all(np.isfinite(W), axis=(1, 2))
+        & (W[:, 1, 1] > 0)
+        & (W[:, 2, 2] > 0)
+        & (W[:, 1, 1] * W[:, 2, 2] - W[:, 1, 2] ** 2 > 0)
+    )
+    if not np.any(valid):
+        raise ValueError("No valid polarization fitting pixels.")
+    X_full = X
+    X = X[valid]
+    W = W[valid]
+    y = data[valid, 1:]
+    rt = rt[valid]
+    Wpp = W[:, 1:, 1:]
+    rhs_pixel = np.einsum("nij,nj->ni", Wpp, y) + W[:, 1:, 0] * rt[:, None]
+
+    # Column normalization keeps core and wing ridges dimensionless.
+    norm = np.sqrt(np.einsum("ni,ni,n->i", X, X, np.trace(Wpp, axis1=1, axis2=2)))
+    norm[norm == 0] = 1
+    Xs = X / norm
+    H = np.einsum("ni,nab,nj->aibj", Xs, Wpp, Xs, optimize=True)
+    H = H.reshape(2 * n_linear, 2 * n_linear)
+    b = np.einsum("ni,na->ai", Xs, rhs_pixel).ravel()
+    ridge = np.full(n_linear, linear_ridge)
+    ridge[n_core : n_core + n_wing] = wing_ridge
+    ridge[-1] = 0
+    H += np.diag(np.tile(ridge, 2))
+    H = 0.5 * (H + H.T)
+    try:
+        cf = scipy.linalg.cho_factor(H, lower=True, check_finite=False)
+        scaled = scipy.linalg.cho_solve(cf, b, check_finite=False)
+        cov_scaled = (
+            scipy.linalg.cho_solve(cf, np.eye(len(b)), check_finite=False)
+            if calc_cov
+            else None
+        )
+    except np.linalg.LinAlgError:
+        scaled = np.linalg.lstsq(H, b, rcond=1e-12)[0]
+        cov_scaled = np.linalg.pinv(H, rcond=1e-12) if calc_cov else None
+    coeff = scaled.reshape(2, n_linear) / norm
+    # Evaluate without redoing the basis: use the original full-pixel design.
+    model = enmap.ndmap((X_full @ coeff.T).T.reshape((2,) + imap.shape[-2:]), imap.wcs)
+    resid = y - X @ coeff.T
+    chi2 = np.einsum("ni,nij,nj->", resid, Wpp, resid)
+    chi2 += 2 * np.einsum("ni,ni->", resid, W[:, 1:, 0] * rt[:, None])
+    chi2 += np.sum(W[:, 0, 0] * rt**2)
+    pol_ax = LabelAxis("pol", ["Q", "U"])
+    linear_ax = IndexAxis("linear", n_linear)
+    aman = AxisManager(pol_ax, linear_ax)
+    unit = u.Unit(map_units)
+    aman.wrap("linear_coeffs", coeff * unit, [(0, "pol"), (1, "linear")])
+    core_ax = IndexAxis("core", n_core)
+    wing_ax = IndexAxis("wing", n_wing)
+    aman.wrap("amps", coeff[:, :n_core] * unit, [(0, "pol"), (1, core_ax)])
+    aman.wrap(
+        "wing_coeffs",
+        coeff[:, n_core : n_core + n_wing] * unit,
+        [(0, "pol"), (1, wing_ax)],
+    )
+    aman.wrap("off", coeff[:, -1] * unit, [(0, "pol")])
+    index_ax = LabelAxis("bessel_index", ["n0", "n1", "m", "term"])
+    aman.wrap("bessel_idx", idx, [(0, "core"), (1, index_ax)])
+    aman.wrap("fit_wing", np.bool_(fit_wing))
+    aman.wrap("chi2", chi2)
+    aman.wrap("dof", 2 * np.sum(valid) - 2 * n_linear)
+    aman.wrap("n_fit_pixels", int(np.sum(valid)))
+    if cov_scaled is not None:
+        invnorm = np.tile(1 / norm, 2)
+        cov = cov_scaled * invnorm[:, None] * invnorm[None, :]
+        cov_ax = IndexAxis("param", len(cov))
+        aman.wrap("full_cov", cov, [(0, cov_ax), (1, cov_ax)])
+    return aman, model
