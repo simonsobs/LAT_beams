@@ -712,10 +712,22 @@ def auto_relplot(
         order = np.argsort(data[x])
         data = {k: np.asarray(v)[order] for k, v in data.items()}
 
+    hue = kwargs.get("hue")
+    hue_colors = {}
+
+    if hue is not None:
+        hue_values = np.asarray(data[hue])
+        hue_values = list(dict.fromkeys(hue_values))
+
+        colors = sns.color_palette()
+        hue_colors = {
+            value: colors[i % len(colors)] for i, value in enumerate(hue_values)
+        }
+        kwargs.setdefault("palette", hue_colors)
+
     plot = sns.relplot(data=data, x=x, y=y, **kwargs)
 
     if errorbar is not None:
-        hue = kwargs.get("hue")
         style = kwargs.get("style")
 
         for (row_i, col_i, _), facet_data in plot.facet_data():
@@ -733,11 +745,14 @@ def auto_relplot(
                     for key, group in facet_data.groupby(keys, sort=False)
                 ]
 
-            for hue_value, style_value, group in groups:
+            for i, (hue_value, style_value, group) in enumerate(groups):
+                if group.empty:
+                    continue
+
                 # Subsample errorbars while preserving the full curve.
                 if max_errorbars is not None:
                     if max_errorbars < 1:
-                        raise ValueError("max_errorbars must be >= 1.")
+                        raise ValueError("max_errorbars must be >= 1")
 
                     if len(group) > max_errorbars:
                         order = np.argsort(np.asarray(group[x]))
@@ -747,25 +762,13 @@ def auto_relplot(
                         elif max_errorbars == 2:
                             take = np.array([0, len(order) - 1])
                         else:
-                            take = np.linspace(
-                                0,
-                                len(order) - 1,
-                                max_errorbars,
-                            ).astype(int)
+                            take = np.linspace(0, len(order) - 1, max_errorbars).astype(
+                                int
+                            )
 
                         group = group.iloc[order[take]]
 
-                # Get the color from the line corresponding to this group.
-                color = None
-
-                if hue is not None:
-                    for line in ax.lines:
-                        if line.get_label() == str(hue_value):
-                            color = line.get_color()
-                            break
-
-                if color is None:
-                    color = ax.lines[0].get_color() if ax.lines else "C0"
+                color = hue_colors.get(hue_value, "C0")
 
                 ax.errorbar(
                     np.asarray(group[x]),
@@ -783,3 +786,145 @@ def auto_relplot(
         ax.label_outer()
 
     return plot
+
+
+def plot_profile_waterfall(
+    residuals: Float[np.ndarray, "nobs nr"],
+    r: Float[np.ndarray, "nr"],
+    scalars: NDArray,
+    plot_dir: str,
+    title_base: str,
+    ylabel: str,
+    append: str = "",
+    units: str = '"',
+    cmap: str = "coolwarm",
+) -> None:
+    """Plot per-observation profile residuals as a waterfall plot.
+
+    Rows are sorted by `scalars`. Each row is mean-subtracted over its finite
+    radius samples. Numeric scalars are shown on a numeric y-axis with a
+    limited number of readable ticks; non-numeric scalars use row labels.
+    """
+    residuals = np.asarray(residuals, dtype=float)
+    r = np.asarray(r, dtype=float)
+    scalars = np.asarray(scalars)
+
+    if residuals.ndim != 2:
+        raise ValueError("residuals must be a two-dimensional array.")
+    if r.ndim != 1:
+        raise ValueError("r must be one-dimensional.")
+    if scalars.ndim != 1:
+        raise ValueError("scalars must be one-dimensional.")
+    if residuals.shape[1] != len(r):
+        raise ValueError("residuals columns must match the length of r.")
+    if residuals.shape[0] != len(scalars):
+        raise ValueError("residuals rows must match the length of scalars.")
+    if residuals.shape[0] == 0 or residuals.shape[1] == 0:
+        raise ValueError("residuals must not be empty.")
+    if not np.all(np.isfinite(r)):
+        raise ValueError("r must contain only finite values.")
+    if len(r) < 2:
+        raise ValueError("r must contain at least two values.")
+
+    try:
+        numeric_scalars = scalars.astype(float)
+        numeric_y = np.all(np.isfinite(numeric_scalars))
+    except (TypeError, ValueError):
+        numeric_y = False
+        numeric_scalars = None
+
+    if numeric_y:
+        order = np.argsort(numeric_scalars)
+        y_values = numeric_scalars[order]
+    else:
+        order = np.argsort(scalars.astype(str))
+        y_values = np.arange(len(order))
+
+    residuals = residuals[order].copy()
+    labels = scalars[order].astype(str)
+
+    # Remove each row's mean over finite samples.
+    for i in range(residuals.shape[0]):
+        finite = np.isfinite(residuals[i])
+        if np.any(finite):
+            residuals[i, finite] -= np.mean(residuals[i, finite])
+
+    finite_values = residuals[np.isfinite(residuals)]
+    if finite_values.size == 0:
+        raise ValueError("No finite residual values are available to plot.")
+
+    limit = np.percentile(np.abs(finite_values), 90)
+    if limit == 0:
+        limit = 1.0
+
+    os.makedirs(plot_dir, exist_ok=True)
+
+    fig_height = max(4, min(14, 0.25 * residuals.shape[0] + 2))
+    fig, ax = plt.subplots(figsize=(10, fig_height))
+
+    if numeric_y:
+        if len(y_values) > 1:
+            y_step = np.median(np.diff(y_values))
+            if not np.isfinite(y_step) or y_step <= 0:
+                y_step = 1.0
+        else:
+            y_step = 1.0
+
+        y_edges = np.concatenate(
+            (
+                [y_values[0] - y_step / 2],
+                (y_values[:-1] + y_values[1:]) / 2,
+                [y_values[-1] + y_step / 2],
+            )
+        )
+        extent_y = (y_edges[0], y_edges[-1])
+    else:
+        extent_y = (-0.5, residuals.shape[0] - 0.5)
+
+    image = ax.imshow(
+        residuals,
+        origin="lower",
+        aspect="auto",
+        interpolation="nearest",
+        extent=(r[0], r[-1], extent_y[0], extent_y[1]),
+        cmap=cmap,
+        vmin=-limit,
+        vmax=limit,
+    )
+
+    ax.set_xlabel(f"Radius ({units})")
+    ax.set_ylabel(ylabel)
+
+    if numeric_y:
+        ax.set_ylim(extent_y)
+        max_ticks = 10
+        tick_indices = np.unique(
+            np.linspace(0, len(y_values) - 1, min(max_ticks, len(y_values)))
+            .round()
+            .astype(int)
+        )
+        ax.set_yticks(y_values[tick_indices])
+    else:
+        max_ticks = 20
+        tick_indices = np.unique(
+            np.linspace(0, len(labels) - 1, min(max_ticks, len(labels)))
+            .round()
+            .astype(int)
+        )
+        ax.set_yticks(tick_indices)
+        ax.set_yticklabels(labels[tick_indices])
+
+    ax.grid(axis="x", alpha=0.25)
+    fig.colorbar(image, ax=ax)
+
+    title = f"{title_base} by {ylabel}"
+    full_title = f"{title} {append}".strip() if append else title
+    fig.suptitle("\n".join(textwrap.wrap(full_title, 70)))
+
+    filename = full_title.replace(" ", "_") + ".png"
+    fig.savefig(
+        os.path.join(plot_dir, filename),
+        bbox_inches="tight",
+        dpi=150,
+    )
+    plt.close(fig)

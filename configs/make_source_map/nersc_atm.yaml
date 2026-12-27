@@ -71,13 +71,13 @@ split_by:
   # - "nojup+band"
   # - "tube_slot+band"
   # - "source+tube_slot+band"
-  # - "mainsrc+tube_slot+band"
+  - "mainsrc+tube_slot+band"
   # - "nojup+tube_slot+band"
-  - "daynight+mainsrc+band"
-  - "daynight+mainsrc+tube_slot+band"
-  - "daynight+nojup+band"
-  - "daynight+nojup+tube_slot+band"
-  - "daynight+lf_only+tube_slot+band"
+  # - "daynight+mainsrc+band"
+  # - "daynight+mainsrc+tube_slot+band"
+  # - "daynight+nojup+band"
+  # - "daynight+nojup+tube_slot+band"
+  # - "daynight+lf_only+tube_slot+band"
 # det_splits:
 #   - inout0
 #   - inout1
