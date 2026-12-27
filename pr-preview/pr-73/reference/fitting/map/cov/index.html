@@ -1716,7 +1716,7 @@ If <code>len(all_prof) == 1</code> then <code>None</code> is returned.</p>
 <span class="sd">        Radial coordinates corresponding to the profile bins, in radians.</span>
 <span class="sd">    lmax : int</span>
 <span class="sd">        Maximum multipole for the beam window function.</span>
-<span class="sd">    n_modes : int, optional</span>
+<span class="sd">    n_modes : int, default: -1</span>
 <span class="sd">        Number of covariance modes to retain in `profile_modes` and</span>
 <span class="sd">        `bl_modes`. If &lt;= 0, all modes are retained.</span>
 
@@ -2492,10 +2492,10 @@ is found in the residual spectrum.</p>
 <span class="sd">        Optional apodization window. If `None`, a binary validity window</span>
 <span class="sd">        is constructed from `residual` and `ivar`. Otherwise, the supplied</span>
 <span class="sd">        window is multiplied by the validity mask.</span>
-<span class="sd">    smooth_scale : float, default=1.0</span>
+<span class="sd">    smooth_scale : float, default: 1.0</span>
 <span class="sd">        Dimensionless multiplier for the beam-derived spectral smoothing</span>
 <span class="sd">        width.</span>
-<span class="sd">    floor_fraction : float, default=1e-3</span>
+<span class="sd">    floor_fraction : float, default: 1e-3</span>
 <span class="sd">        Minimum spectral power as a fraction of the estimated white-noise</span>
 <span class="sd">        reference level. Must be positive.</span>
 

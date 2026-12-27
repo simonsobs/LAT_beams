@@ -1663,6 +1663,38 @@ sine coefficients.</p>
                 <em>required</em>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>base_beams</code>
+            </td>
+            <td>
+                  <code><span title="typing.Optional">Optional</span>[<span title="jaxtyping.Float">Float</span>[<span title="numpy.typing.NDArray">NDArray</span>, &#39;n_terms nx ny&#39;]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bessel basis functiosn evaluated on the correct grid to speed up computation</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>f_basis</code>
+            </td>
+            <td>
+                  <code><span title="typing.Optional">Optional</span>[<span title="tuple">tuple</span>[<span title="jaxtyping.Float">Float</span>[<span title="numpy.typing.NDArray">NDArray</span>, &#39;nx*ny 1+2*n_terms&#39;], <span title="list">list</span>, <span title="list">list</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fourier basis functiosn evaluated on the correct grid to speed up computation</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -1671,14 +1703,14 @@ sine coefficients.</p>
     <table>
       <thead>
         <tr>
-          <th>Type</th>
+<th>Name</th>          <th>Type</th>
           <th>Description</th>
         </tr>
       </thead>
       <tbody>
           <tr class="doc-section-item">
-            <td>
-                  <code><span title="pixell.enmap.ndmap">ndmap</span></code>
+<td><code>model</code></td>            <td>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="pixell.enmap.ndmap">ndmap</span>, &#39;nx ny&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -1835,7 +1867,11 @@ sine coefficients.</p>
 <span class="normal">738</span>
 <span class="normal">739</span>
 <span class="normal">740</span>
-<span class="normal">741</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bessel_beam</span><span class="p">(</span>
+<span class="normal">741</span>
+<span class="normal">742</span>
+<span class="normal">743</span>
+<span class="normal">744</span>
+<span class="normal">745</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bessel_beam</span><span class="p">(</span>
     <span class="n">posmap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"2 nx ny"</span><span class="p">],</span>
     <span class="n">xi0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">eta0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -1883,10 +1919,14 @@ sine coefficients.</p>
 <span class="sd">        Nonlinear wing parameters passed to `fast_wing_transition`.</span>
 <span class="sd">    off : float</span>
 <span class="sd">        Global additive model offset.</span>
+<span class="sd">    base_beams : Optional[Float[NDArray, "n_terms nx ny"]], default: None</span>
+<span class="sd">        Bessel basis functiosn evaluated on the correct grid to speed up computation</span>
+<span class="sd">    f_basis : Optional[tuple[Float[NDArray, "nx*ny 1+2*n_terms"], list, list]], default: None</span>
+<span class="sd">        Fourier basis functiosn evaluated on the correct grid to speed up computation</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    ndmap</span>
+<span class="sd">    model : Float[ndmap, "nx ny"]</span>
 <span class="sd">        Model evaluated on the same two-dimensional grid as ``posmap``.</span>
 <span class="sd">    """</span>
 
@@ -2042,6 +2082,38 @@ sine coefficients.</p>
                 <em>required</em>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>base_beams</code>
+            </td>
+            <td>
+                  <code><span title="typing.Optional">Optional</span>[<span title="jaxtyping.Float">Float</span>[<span title="numpy.typing.NDArray">NDArray</span>, &#39;n_terms nx ny&#39;]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bessel basis functiosn evaluated on the correct grid to speed up computation</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>f_basis</code>
+            </td>
+            <td>
+                  <code><span title="typing.Optional">Optional</span>[<span title="tuple">tuple</span>[<span title="jaxtyping.Float">Float</span>[<span title="numpy.typing.NDArray">NDArray</span>, &#39;nx*ny 1+2*n_terms&#39;], <span title="list">list</span>, <span title="list">list</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fourier basis functiosn evaluated on the correct grid to speed up computation</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -2071,11 +2143,7 @@ sine coefficients.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/fitting/map/bessel.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">744</span>
-<span class="normal">745</span>
-<span class="normal">746</span>
-<span class="normal">747</span>
-<span class="normal">748</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">748</span>
 <span class="normal">749</span>
 <span class="normal">750</span>
 <span class="normal">751</span>
@@ -2112,7 +2180,15 @@ sine coefficients.</p>
 <span class="normal">782</span>
 <span class="normal">783</span>
 <span class="normal">784</span>
-<span class="normal">785</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bessel_beam_from_aman</span><span class="p">(</span>
+<span class="normal">785</span>
+<span class="normal">786</span>
+<span class="normal">787</span>
+<span class="normal">788</span>
+<span class="normal">789</span>
+<span class="normal">790</span>
+<span class="normal">791</span>
+<span class="normal">792</span>
+<span class="normal">793</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bessel_beam_from_aman</span><span class="p">(</span>
     <span class="n">posmap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"2 nx ny"</span><span class="p">],</span>
     <span class="n">aman</span><span class="p">:</span> <span class="n">AxisManager</span><span class="p">,</span>
     <span class="n">base_beams</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Float</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="s2">"n_terms nx ny"</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -2127,6 +2203,10 @@ sine coefficients.</p>
 <span class="sd">        Two-dimensional beam-coordinate maps `(eta, xi)` in radians.</span>
 <span class="sd">    aman : AxisManager</span>
 <span class="sd">        Fitted parameter container produced by `fit_bessel_map`.</span>
+<span class="sd">    base_beams : Optional[Float[NDArray, "n_terms nx ny"]], default: None</span>
+<span class="sd">        Bessel basis functiosn evaluated on the correct grid to speed up computation</span>
+<span class="sd">    f_basis : Optional[tuple[Float[NDArray, "nx*ny 1+2*n_terms"], list, list]], default: None</span>
+<span class="sd">        Fourier basis functiosn evaluated on the correct grid to speed up computation</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -2171,7 +2251,10 @@ sine coefficients.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Evaluate the fitted signed Q/U leakage beams.</p>
+        <p>Evaluate the fitted signed Q/U leakage beams.
+The columns  of the design matrix are <code>(1-w) B_j(r,theta)</code>, optionally followed by
+<code>w F_k(theta)/r**3</code>, and finally a constant offset. The Bessel
+coefficient ordering is inherited from <code>tfit.bessel_idx</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2262,7 +2345,16 @@ sine coefficients.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/fitting/map/bessel.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1698</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1689</span>
+<span class="normal">1690</span>
+<span class="normal">1691</span>
+<span class="normal">1692</span>
+<span class="normal">1693</span>
+<span class="normal">1694</span>
+<span class="normal">1695</span>
+<span class="normal">1696</span>
+<span class="normal">1697</span>
+<span class="normal">1698</span>
 <span class="normal">1699</span>
 <span class="normal">1700</span>
 <span class="normal">1701</span>
@@ -2281,19 +2373,16 @@ sine coefficients.</p>
 <span class="normal">1714</span>
 <span class="normal">1715</span>
 <span class="normal">1716</span>
-<span class="normal">1717</span>
-<span class="normal">1718</span>
-<span class="normal">1719</span>
-<span class="normal">1720</span>
-<span class="normal">1721</span>
-<span class="normal">1722</span>
-<span class="normal">1723</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bessel_pol_beam</span><span class="p">(</span>
+<span class="normal">1717</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bessel_pol_beam</span><span class="p">(</span>
     <span class="n">posmap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"2 ny nx"</span><span class="p">],</span>
     <span class="n">tfit</span><span class="p">:</span> <span class="n">AxisManager</span><span class="p">,</span>
     <span class="n">polfit</span><span class="p">:</span> <span class="n">AxisManager</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"2 ny nx"</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Evaluate the fitted signed Q/U leakage beams.</span>
+<span class="sd">    The columns  of the design matrix are `(1-w) B_j(r,theta)`, optionally followed by</span>
+<span class="sd">    `w F_k(theta)/r**3`, and finally a constant offset. The Bessel</span>
+<span class="sd">    coefficient ordering is inherited from `tfit.bessel_idx`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -2584,7 +2673,13 @@ If <code>fits</code> is <code>None</code> or contains fewer than two elements,
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/fitting/map/bessel.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2356</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2350</span>
+<span class="normal">2351</span>
+<span class="normal">2352</span>
+<span class="normal">2353</span>
+<span class="normal">2354</span>
+<span class="normal">2355</span>
+<span class="normal">2356</span>
 <span class="normal">2357</span>
 <span class="normal">2358</span>
 <span class="normal">2359</span>
@@ -2868,13 +2963,7 @@ If <code>fits</code> is <code>None</code> or contains fewer than two elements,
 <span class="normal">2637</span>
 <span class="normal">2638</span>
 <span class="normal">2639</span>
-<span class="normal">2640</span>
-<span class="normal">2641</span>
-<span class="normal">2642</span>
-<span class="normal">2643</span>
-<span class="normal">2644</span>
-<span class="normal">2645</span>
-<span class="normal">2646</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bessel_profile_covariance</span><span class="p">(</span>
+<span class="normal">2640</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bessel_profile_covariance</span><span class="p">(</span>
     <span class="n">fit</span><span class="p">:</span> <span class="n">AxisManager</span><span class="p">,</span>
     <span class="n">posmap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"2 nx ny"</span><span class="p">],</span>
     <span class="n">lmax</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -2923,7 +3012,7 @@ If <code>fits</code> is <code>None</code> or contains fewer than two elements,
 <span class="sd">        Number of largest covariance modes to retain. If &lt;= 0, all modes</span>
 <span class="sd">        are retained. The nominal profile and window function are always</span>
 <span class="sd">        computed from the full best-fit model.</span>
-<span class="sd">    n_radial : int</span>
+<span class="sd">    n_radial : int, default: 200</span>
 <span class="sd">        Number of radial bins used for the profile.</span>
 <span class="sd">    cov : Optional[Float[np.ndarray, "npar npar"]], default: None</span>
 <span class="sd">        Covariance to use. If not provided then `fit.full_cov` is used.</span>
@@ -3376,7 +3465,13 @@ Bessel-core coefficients followed by the global offset.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/fitting/map/bessel.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2123</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">2117</span>
+<span class="normal">2118</span>
+<span class="normal">2119</span>
+<span class="normal">2120</span>
+<span class="normal">2121</span>
+<span class="normal">2122</span>
+<span class="normal">2123</span>
 <span class="normal">2124</span>
 <span class="normal">2125</span>
 <span class="normal">2126</span>
@@ -3503,13 +3598,7 @@ Bessel-core coefficients followed by the global offset.</p>
 <span class="normal">2247</span>
 <span class="normal">2248</span>
 <span class="normal">2249</span>
-<span class="normal">2250</span>
-<span class="normal">2251</span>
-<span class="normal">2252</span>
-<span class="normal">2253</span>
-<span class="normal">2254</span>
-<span class="normal">2255</span>
-<span class="normal">2256</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_model_jacobian_from_fit</span><span class="p">(</span>
+<span class="normal">2250</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_model_jacobian_from_fit</span><span class="p">(</span>
     <span class="n">fit</span><span class="p">:</span> <span class="n">AxisManager</span><span class="p">,</span>
     <span class="n">linear</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="s2">"n_linear"</span><span class="p">],</span>
     <span class="n">wing_params</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="s2">"n_wing_params"</span><span class="p">],</span>
@@ -4072,7 +4161,13 @@ including their cross-covariance. Shape
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/fitting/map/bessel.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1878</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1872</span>
+<span class="normal">1873</span>
+<span class="normal">1874</span>
+<span class="normal">1875</span>
+<span class="normal">1876</span>
+<span class="normal">1877</span>
+<span class="normal">1878</span>
 <span class="normal">1879</span>
 <span class="normal">1880</span>
 <span class="normal">1881</span>
@@ -4308,13 +4403,7 @@ including their cross-covariance. Shape
 <span class="normal">2111</span>
 <span class="normal">2112</span>
 <span class="normal">2113</span>
-<span class="normal">2114</span>
-<span class="normal">2115</span>
-<span class="normal">2116</span>
-<span class="normal">2117</span>
-<span class="normal">2118</span>
-<span class="normal">2119</span>
-<span class="normal">2120</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compute_full_covariance</span><span class="p">(</span>
+<span class="normal">2114</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compute_full_covariance</span><span class="p">(</span>
     <span class="n">params</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="s2">"n_nonlinear"</span><span class="p">],</span>
     <span class="n">linear</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="s2">"n_linear"</span><span class="p">],</span>
     <span class="n">B_core</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="s2">"n_pixels n_core"</span><span class="p">],</span>
@@ -5159,7 +5248,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code>&#39;pW&#39;</code>
+                  <code>&#34;pW&#34; </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5175,7 +5264,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code>10</code>
+                  <code>10 </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5191,7 +5280,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code>5</code>
+                  <code>5 </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5207,7 +5296,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code>6 * <span title="astropy.units.m">m</span></code>
+                  <code>6*u.m</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5223,7 +5312,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code>3.3 * <span title="astropy.units.mm">mm</span></code>
+                  <code>3.3*u.mm </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5239,7 +5328,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code><span title="numpy.inf">inf</span></code>
+                  <code>np.inf </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5255,7 +5344,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code>5</code>
+                  <code>5 </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5271,7 +5360,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code>[]</code>
+                  <code>[] </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5287,7 +5376,7 @@ D^{-1}
               </div>
             </td>
             <td>
-                  <code>False</code>
+                  <code>False </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5300,11 +5389,11 @@ D^{-1}
             <td>
               <div class="doc-md-description">
                 <p>Number of representative pixels used during nonlinear
-optimization. Set to <code>None</code> to use all valid pixels.</p>
+optimization. Set to 0 or less to use all valid pixels.</p>
               </div>
             </td>
             <td>
-                  <code>6000</code>
+                  <code>6000 </code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -5420,15 +5509,7 @@ optimization. Set to <code>None</code> to use all valid pixels.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/fitting/map/bessel.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 788</span>
-<span class="normal"> 789</span>
-<span class="normal"> 790</span>
-<span class="normal"> 791</span>
-<span class="normal"> 792</span>
-<span class="normal"> 793</span>
-<span class="normal"> 794</span>
-<span class="normal"> 795</span>
-<span class="normal"> 796</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 796</span>
 <span class="normal"> 797</span>
 <span class="normal"> 798</span>
 <span class="normal"> 799</span>
@@ -6277,7 +6358,15 @@ optimization. Set to <code>None</code> to use all valid pixels.</p>
 <span class="normal">1642</span>
 <span class="normal">1643</span>
 <span class="normal">1644</span>
-<span class="normal">1645</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_bessel_map</span><span class="p">(</span>
+<span class="normal">1645</span>
+<span class="normal">1646</span>
+<span class="normal">1647</span>
+<span class="normal">1648</span>
+<span class="normal">1649</span>
+<span class="normal">1650</span>
+<span class="normal">1651</span>
+<span class="normal">1652</span>
+<span class="normal">1653</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_bessel_map</span><span class="p">(</span>
     <span class="n">imap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"nx ny"</span><span class="p">],</span>
     <span class="n">ivar</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"nx ny"</span><span class="p">],</span>
     <span class="n">posmap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"2 nx ny"</span><span class="p">],</span>
@@ -6571,27 +6660,27 @@ optimization. Set to <code>None</code> to use all valid pixels.</p>
 <span class="sd">        Position maps `(eta, xi)` in radians.</span>
 <span class="sd">    guess : AxisManager</span>
 <span class="sd">        Initial source position, FWHM, and offset estimates.</span>
-<span class="sd">    map_units : str, optional</span>
+<span class="sd">    map_units : str, default: "pW" </span>
 <span class="sd">        Units of the input map and fitted linear coefficients.</span>
-<span class="sd">    n_bessel : int, optional</span>
+<span class="sd">    n_bessel : int, default: 10 </span>
 <span class="sd">        Number of Bessel basis functions.</span>
-<span class="sd">    n_multipoles : int, optional</span>
+<span class="sd">    n_multipoles : int, default: 5 </span>
 <span class="sd">        Number of angular multipoles.</span>
-<span class="sd">    d : u.Quantity, optional</span>
+<span class="sd">    d : u.Quantity, default: 6*u.m</span>
 <span class="sd">        Telescope aperture diameter.</span>
-<span class="sd">    lmd : u.Quantity, optional</span>
+<span class="sd">    lmd : u.Quantity, default: 3.3*u.mm </span>
 <span class="sd">        Wavelength corresponding to the observation frequency.</span>
-<span class="sd">    mask_size : float, optional</span>
+<span class="sd">    mask_size : float, default: np.inf </span>
 <span class="sd">        Radius of the fitting region in radians.</span>
-<span class="sd">    n_sigma : float, optional</span>
+<span class="sd">    n_sigma : float, default: 5 </span>
 <span class="sd">        Threshold used when estimating the initial transition radius.</span>
-<span class="sd">    skip_multipoles : list[int], optional</span>
+<span class="sd">    skip_multipoles : list[int], default: [] </span>
 <span class="sd">        Multipoles omitted from the linear Bessel model.</span>
-<span class="sd">    calc_cov : bool, optional</span>
+<span class="sd">    calc_cov : bool, default: False </span>
 <span class="sd">        Calculate nonlinear and linear covariance estimates.</span>
-<span class="sd">    n_opt_pixels : int, optional</span>
+<span class="sd">    n_opt_pixels : int, default: 6000 </span>
 <span class="sd">        Number of representative pixels used during nonlinear</span>
-<span class="sd">        optimization. Set to `None` to use all valid pixels.</span>
+<span class="sd">        optimization. Set to 0 or less to use all valid pixels.</span>
 <span class="sd">    linear_ridge : float, default:1e-6 </span>
 <span class="sd">        Ridge regularization applied to the linear Bessel solve.</span>
 <span class="sd">    fourier_penalty : float, default: 0.01 </span>
@@ -6782,7 +6871,7 @@ optimization. Set to <code>None</code> to use all valid pixels.</p>
     <span class="p">)</span>
 
     <span class="c1"># Choose optimization pixels.</span>
-    <span class="k">if</span> <span class="n">n_opt_pixels</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">n_opt_pixels</span> <span class="o">&gt;=</span> <span class="n">n_pixels</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">n_opt_pixels</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">n_opt_pixels</span> <span class="o">&gt;=</span> <span class="n">n_pixels</span><span class="p">:</span>
         <span class="n">opt_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_pixels</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">n_rbins</span> <span class="o">=</span> <span class="mi">60</span>
@@ -7152,7 +7241,7 @@ optimization. Set to <code>None</code> to use all valid pixels.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Fit temperature-to-polarization leakage with fixed T-beam geometry.</p>
+        <p>Fit temperature-to-polarization leakage with fixed T-beam geometry. This is essentially just allowing the linear coeffs to vary from the T model for QU.</p>
 <p>Fits Q and U jointly using the full per-pixel TQU precision matrix.
 With the temperature residual fixed, the conditional objective is</p>
 <div class="arithmatex">\[
@@ -7394,7 +7483,13 @@ assumes the supplied precision matrix is absolutely calibrated.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/fitting/map/bessel.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1726</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1720</span>
+<span class="normal">1721</span>
+<span class="normal">1722</span>
+<span class="normal">1723</span>
+<span class="normal">1724</span>
+<span class="normal">1725</span>
+<span class="normal">1726</span>
 <span class="normal">1727</span>
 <span class="normal">1728</span>
 <span class="normal">1729</span>
@@ -7537,13 +7632,7 @@ assumes the supplied precision matrix is absolutely calibrated.</p>
 <span class="normal">1866</span>
 <span class="normal">1867</span>
 <span class="normal">1868</span>
-<span class="normal">1869</span>
-<span class="normal">1870</span>
-<span class="normal">1871</span>
-<span class="normal">1872</span>
-<span class="normal">1873</span>
-<span class="normal">1874</span>
-<span class="normal">1875</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_bessel_pol_map</span><span class="p">(</span>
+<span class="normal">1869</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_bessel_pol_map</span><span class="p">(</span>
     <span class="n">imap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"3 ny nx"</span><span class="p">],</span>
     <span class="n">icov</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"3 3 ny nx"</span><span class="p">],</span>
     <span class="n">posmap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"2 ny nx"</span><span class="p">],</span>
@@ -7557,7 +7646,7 @@ assumes the supplied precision matrix is absolutely calibrated.</p>
     <span class="n">calc_cov</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">AxisManager</span><span class="p">,</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"2 ny nx"</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    Fit temperature-to-polarization leakage with fixed T-beam geometry.</span>
+<span class="sd">    Fit temperature-to-polarization leakage with fixed T-beam geometry. This is essentially just allowing the linear coeffs to vary from the T model for QU.</span>
 
 <span class="sd">    Fits Q and U jointly using the full per-pixel TQU precision matrix.</span>
 <span class="sd">    With the temperature residual fixed, the conditional objective is</span>
