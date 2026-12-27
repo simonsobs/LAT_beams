@@ -5,6 +5,7 @@ Functions for producing source maps.
 import glob
 import logging
 import os
+import sys
 import time
 from argparse import Namespace
 from typing import Optional, cast
@@ -439,6 +440,7 @@ def make_ml_map(
     paths : tuple[str, str, str, str]
         The paths to the signal, rhs, div, and bin maps from the final pass.
     """
+    mapmaking.ml_mapmaker.L = logger
     mlmap_path = ""
     rhs_path = ""
     div_path = ""
@@ -475,9 +477,9 @@ def make_ml_map(
             signals, noise_model=noise_model, dtype=np.float32, verbose=True
         )
 
-        logger.info("Adding obs to mapmaker")
-        for sub_id, (aman, P) in amans.items():
+        for i, (sub_id, (aman, P)) in enumerate(amans.items()):
             P.interpol = passinfo.interpol
+            logger.debug("Adding obs %d/%d: %s", i + 1, len(amans), sub_id)
             try:
                 add_obs_to_mapmaker(
                     aman.copy(),
@@ -492,7 +494,8 @@ def make_ml_map(
                     logger,
                 )
             except Exception as e:
-                logger.error("Failed to add %s with errer %s", sub_id, str(e))
+                logger.error("Failed to add %s with error %s", sub_id, str(e))
+        logger.debug("Finished local obs, waiting at barrier")
         comm.barrier()
         logger.info("Done adding obs to mapmaker")
 
@@ -506,8 +509,7 @@ def make_ml_map(
             enmap.map_mul(signal_map.idiv, signal_map.rhs),
             unit="pW",
         )
-        if comm.Get_rank() == 0:
-            logger.debug("Wrote rhs, div, bin")
+        logger.info("Wrote rhs, div, bin")
 
         # Set up initial condition
         x0 = (
@@ -533,7 +535,8 @@ def make_ml_map(
                         mlmap_path = signal.write(pass_prefix, "map%04d" % step.i, val)
             t1 = time.time()
 
-        logger.debug("Done with ML map")
+        logger.info("Done with ML map")
+        sys.exit()
         if step is None:
             raise ValueError("Mapmaker ran 0 steps!")
         for signal, val in zip(signals, step.x):
