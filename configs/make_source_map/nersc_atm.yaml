@@ -65,14 +65,14 @@ metasplits:
         - [8.0, 12.0]
         - [20.0, 24.0]
 split_by:
-  # - "tube_slot+lf_only+band"
+  - "tube_slot+lf_only+band"
   # - "source+band"
-  # - "mainsrc+band"
-  # - "nojup+band"
-  # - "tube_slot+band"
-  # - "source+tube_slot+band"
+  - "mainsrc+band"
+  - "nojup+band"
+  - "tube_slot+band"
+  - "source+tube_slot+band"
   - "mainsrc+tube_slot+band"
-  # - "nojup+tube_slot+band"
+  - "nojup+tube_slot+band"
   # - "daynight+mainsrc+band"
   # - "daynight+mainsrc+tube_slot+band"
   # - "daynight+nojup+band"
