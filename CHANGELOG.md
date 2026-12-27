@@ -1,3 +1,16 @@
+## 6.6.0 (2026-12-27)
+
+### Feat
+
+- some scratch scripts to investigate daynight
+- more complex metasplits framework + daynight split
+- cut saturated beams
+
+### Fix
+
+- pointing fixes
+- dont double make db and add ylim
+
 ## 6.5.0 (2026-11-01)
 
 ### Feat
