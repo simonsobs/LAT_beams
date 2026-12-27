@@ -61,7 +61,7 @@ def estimate_noise_autocov(
     \overline{N} = \frac{1}{M}\sum_{i=1}^{M} N_i.
     $$
 
-    If the true noise covariance is $C_{ij}=\\mathbb{E}[N_iN_j]$ and
+    If the true noise covariance is $C_{ij}=\mathbb{E}[N_iN_j]$ and
     the noise has zero mean, then the covariance after mean subtraction is
 
     $$
@@ -104,6 +104,8 @@ def estimate_noise_autocov(
     """
     cutouts = np.asarray(noise_cutouts, dtype=float)
     K, ny, nx = cutouts.shape
+    if K == 0 or max_lag < 0 or max_lag >= min(ny, nx):
+        raise ValueError("Need nonempty cutouts and 0 <= max_lag < min(ny, nx).")
 
     # Remove each cutout's mean.
     cutouts = cutouts - np.mean(cutouts, axis=(-2, -1), keepdims=True)
@@ -111,30 +113,18 @@ def estimate_noise_autocov(
     # Zero-pad to avoid periodic wraparound correlations.
     shape = (2 * ny, 2 * nx)
     power = np.zeros(shape, dtype=float)
-
     for im in cutouts:
         ft = np.fft.fft2(im, s=shape)
         power += np.fft.ifft2(ft * ft.conj()).real
 
-    # Number of overlapping pixel pairs at each lag.
-    overlap = np.zeros(shape, dtype=float)
-    overlap[:ny, :nx] = 1.0
-    overlap = np.fft.ifft2(np.fft.fft2(overlap) * np.fft.fft2(overlap)).real
-
-    # The overlap array above is for a rectangular support.
-    # Compute the lag normalization directly for clarity.
     corr = power / K
     out = np.zeros((2 * max_lag + 1, 2 * max_lag + 1))
-
     for dy in range(-max_lag, max_lag + 1):
         for dx in range(-max_lag, max_lag + 1):
-            # FFT correlation at positive/negative lags.
             iy = dy if dy >= 0 else shape[0] + dy
             ix = dx if dx >= 0 else shape[1] + dx
-
             n_pairs = (ny - abs(dy)) * (nx - abs(dx))
             out[dy + max_lag, dx + max_lag] = corr[iy, ix] / n_pairs
-
     return out
 
 
@@ -196,7 +186,6 @@ def empirical_profile_covariance(
     all_prof = np.asarray(all_prof, dtype=float)
     radial_centers = np.asarray(radial_centers, dtype=float)
     n_samp, n_radial = all_prof.shape
-
     if n_samp < 2:
         return None
     if len(radial_centers) != n_radial:
@@ -214,7 +203,6 @@ def empirical_profile_covariance(
         n_modes_actual = len(evals_full)
     else:
         n_modes_actual = min(n_modes, len(evals_full))
-
     evals = evals_full[:n_modes_actual]
     evecs = evecs_full[:, :n_modes_actual]
     profile_modes = evecs * np.sqrt(evals)[None, :]
@@ -223,14 +211,9 @@ def empirical_profile_covariance(
     ell = np.arange(lmax + 1)
     bl = np.asarray(beam2bl(profile_mean, radial_centers, lmax=lmax))
     bl_modes = np.empty((len(ell), n_modes_actual), dtype=float)
-
     for i in range(n_modes_actual):
         bl_modes[:, i] = np.asarray(
-            beam2bl(
-                profile_modes[:, i],
-                radial_centers,
-                lmax=lmax,
-            )
+            beam2bl(profile_modes[:, i], radial_centers, lmax=lmax)
         )
     bl_sigma = np.sqrt(np.sum(bl_modes**2, axis=1))
 
@@ -251,7 +234,6 @@ def empirical_profile_covariance(
     out.wrap("n_modes", n_modes_actual)
     out.wrap("n_samp", n_samp)
     out.wrap("lmax", lmax)
-
     return out
 
 
@@ -306,62 +288,57 @@ def estimate_noise_ps2d(
         If `floor_fraction` is not positive or no positive finite power
         is found in the residual spectrum.
     """
-    valid = np.isfinite(residual) * np.isfinite(ivar) * (ivar > 0)
-
+    if floor_fraction <= 0 or smooth_scale < 0:
+        raise ValueError(
+            "floor_fraction must be positive and smooth_scale nonnegative."
+        )
+    valid = np.isfinite(residual) & np.isfinite(ivar) & (ivar > 0)
     if window is None:
         window = enmap.ndmap(valid.astype(float), residual.wcs)
     else:
         window = cast(enmap.ndmap, window * valid)
 
-    # Whiten the residual using the per-pixel noise amplitude
     whitened = enmap.ndmap(
         np.where(valid, residual * np.sqrt(np.maximum(ivar, 0)), 0), residual.wcs
     )
-
-    # Remove the weighted mean to reduce DC contamination
     weights = np.asarray(window)
     z = np.asarray(whitened)
     if np.sum(weights) > 0:
         z = z - np.sum(weights * z) / np.sum(weights)
-
     whitened = enmap.ndmap(z * weights, residual.wcs)
 
-    harm = enmap.map2harm(whitened)  # , normalize="phys")
+    harm = enmap.map2harm(whitened)
     ps2d = enmap.calc_ps2d(harm)
-
-    # Estimate a smoothing scale from the nominal beam FWHM
     fwhm_xi = float(guess.fwhm_xi.to_value("rad"))
     fwhm_eta = float(guess.fwhm_eta.to_value("rad"))
     fwhm = 0.5 * (fwhm_xi + fwhm_eta)
-
     ly, lx = enmap.laxes(residual.shape, residual.wcs)
     dly = float(np.median(np.abs(np.diff(ly))))
     dlx = float(np.median(np.abs(np.diff(lx))))
-
     sigma_beam = fwhm / np.sqrt(8 * np.log(2))
     sigma_y = 1.0 / max(sigma_beam * dly, 1e-12)
     sigma_x = 1.0 / max(sigma_beam * dlx, 1e-12)
     smooth_width = smooth_scale * np.sqrt(sigma_x * sigma_y)
-
     ps2d = enmap.smooth_spectrum(ps2d, width=smooth_width)
 
     ps = np.asarray(ps2d)
     good = np.isfinite(ps) & (ps > 0)
     if not np.any(good):
         raise ValueError("No positive finite power found in residual spectrum.")
-
-    # Whitened residuals have unit white-noise variance
     white_level = np.median(ps[good])
     floor = floor_fraction * white_level
-
     ps = np.nan_to_num(ps, nan=floor, posinf=floor, neginf=floor)
     ps = np.maximum(ps, floor)
     ps /= np.median(ps)
-
     return enmap.ndmap(ps, residual.wcs)
 
 
-def apply_harm_noise(x, ivar, ps2d, include_corr):
+def apply_harm_noise(
+    x: Float[ndmap, "ny nx ncomp"],
+    ivar: Float[ndmap, "ny nx"],
+    ps2d: Float[ndmap, "ny nx"],
+    include_corr: bool,
+) -> Float[ndmap, "ny nx ncomp"]:
     r"""
     Apply the inverse covariance for the approximate noise model
 
@@ -401,30 +378,27 @@ def apply_harm_noise(x, ivar, ps2d, include_corr):
     Ninv_x : Float[ndmap, "ny nx ncomp"]
         Map obtained by applying the approximate inverse noise covariance to `x`.
     """
-    # Inverse harmonic covariance
-    inv_ps2d = np.zeros_like(ps2d)
-    valid_ps = np.isfinite(ps2d) & (ps2d > 0)
-    inv_ps2d[valid_ps] = 1.0 / ps2d[valid_ps]
-
-    # D = sqrt(1/ivar)
-    D_inv = np.zeros_like(ivar)
+    if x.shape[:2] != ivar.shape or ps2d.shape != ivar.shape:
+        raise ValueError("x, ivar and ps2d have incompatible spatial shapes.")
+    D_inv = np.zeros_like(ivar, dtype=float)
     valid_noise = np.isfinite(ivar) & (ivar > 0)
     D_inv[valid_noise] = np.sqrt(ivar[valid_noise])
+    x_scaled = enmap.ndmap(
+        np.moveaxis(np.asarray(x) * D_inv[..., None], -1, 0), ivar.wcs
+    )
 
-    x_scaled = x * D_inv[..., None]
-
-    # Apply the inverse harmonic noise covariance
     if include_corr:
-        x_harm = enmap.map2harm(x_scaled)  # , normalize="phys")
-        x_filtered_harm = x_harm * inv_ps2d[..., None]
-        x_filtered = enmap.harm2map(x_filtered_harm)  # , normalize="phys")
+        inv_ps2d = np.zeros_like(ps2d, dtype=float)
+        valid_ps = np.isfinite(ps2d) & (ps2d > 0)
+        inv_ps2d[valid_ps] = 1.0 / ps2d[valid_ps]
+        x_harm = enmap.map2harm(x_scaled)
+        x_filtered = enmap.harm2map(x_harm * inv_ps2d[None])
     else:
         x_filtered = x_scaled
 
-    # Apply the second D^{-1}
-    Ninv_x = x_filtered * D_inv[..., None]
-
-    return Ninv_x
+    return enmap.ndmap(
+        np.moveaxis(np.asarray(x_filtered), 0, -1) * D_inv[..., None], ivar.wcs
+    )
 
 
 def invsafe(mat: Float[NDArray, "n n"], thresh: float = 1e-14) -> Float[NDArray, "n n"]:
@@ -451,8 +425,9 @@ def invsafe(mat: Float[NDArray, "n n"], thresh: float = 1e-14) -> Float[NDArray,
     """
     u, s, vh = np.linalg.svd(mat, full_matrices=False)
     s_inv = np.zeros_like(s)
-    good = np.abs(s) >= thresh * np.max(s)
-    s_inv[good] = 1.0 / s[good]
+    if s.size:
+        good = s >= thresh * np.max(s)
+        s_inv[good] = 1.0 / s[good]
     return cast(NDArray[np.floating], (vh.T * s_inv) @ u.T)
 
 
@@ -474,6 +449,8 @@ def invscale(
     $$
 
     The scaled matrix is then inverted and transformed back.
+    Zero or tiny diagonal entries are floored relative to the largest
+    diagonal entry to avoid infinite scaling.
 
     Parameters
     ----------
@@ -490,8 +467,13 @@ def invscale(
     Float[NDArray, "n n"]
         Approximate inverse of `mat`.
     """
-    scale = 1.0 / np.sqrt(np.abs(np.diag(mat)))
-    scale[~np.isfinite(scale)] = 1e-10
+    diag = np.abs(np.diag(mat))
+    if not np.all(np.isfinite(diag)):
+        raise ValueError("Matrix has non-finite diagonal entries.")
+    max_diag = float(np.max(diag)) if diag.size else 0.0
+    if max_diag == 0:
+        return cast(NDArray[np.floating], np.zeros_like(mat, dtype=float))
+    scale = 1.0 / np.sqrt(np.maximum(diag, max_diag * thresh))
     norm = np.outer(scale, scale)
     scaled = norm * mat
     if do_invsafe:
@@ -501,5 +483,4 @@ def invscale(
             inv = np.linalg.inv(scaled)
         except np.linalg.LinAlgError:
             inv = np.linalg.pinv(scaled)
-
     return cast(NDArray[np.floating], norm * inv)
