@@ -25,6 +25,7 @@ import sqlalchemy as sqy
 import yaml
 from scipy.sparse.linalg import svds
 from scipy.special import ndtri
+from sklearn.utils.extmath import randomized_svd
 from so3g.proj import Ranges, RangesMatrix
 from sotodlib import tod_ops
 from sotodlib.coords import planets as cp
@@ -73,7 +74,9 @@ def get_jobdict(jdb):
     return jobdict
 
 
-def get_jobit(jdb, obs_ids, ctx, start_time, stop_time, source_list, max_dur, logger):
+def get_jobit(
+    jdb, obs_ids, ctx, start_time, stop_time, source_list, max_dur, logger, cfg
+):
     with log_lvl(logger, 25):
         if obs_ids is not None:
             sub_ids = [obs_id.split(":") for obs_id in obs_ids]
@@ -96,23 +99,12 @@ def get_jobit(jdb, obs_ids, ctx, start_time, stop_time, source_list, max_dur, lo
         for obs, wsl in zip(obslist, ws_list):
             if cfg.tube_slots and obs["tube_slot"] not in cfg.tube_slots:
                 continue
-            try:
-                det_info = ctx.get_det_info(obs["obs_id"])
-            except:
-                continue
-            wsufms = np.unique(
-                np.column_stack(
-                    [
-                        det_info["wafer_slot"],
-                        det_info["stream_id"],
-                    ]
-                ),
-                axis=0,
-            )
-            for (
-                ws,
-                ufm,
-            ) in wsufms:
+            # epochs system will make this less jank
+            obsws = obs["wafer_slots_list"].split(",")
+            obssid = obs["stream_ids_list"].split(",")
+            if len(obssid) == 1 and obs["tube_flavor"] == "lf":
+                obssid *= len(obsws)
+            for ws, ufm in zip(obsws, obssid):
                 if wsl is not None and ws not in wsl:
                     continue
                 obsit += [(obs, ws, ufm)]
@@ -153,36 +145,50 @@ def get_ufm_rad(nominal, ufm):
 
 
 def iter_svd(signal, n_modes=5, n_iter=5, n_std=5, positive_src=True):
-    data = np.asarray(signal, float).copy()
-    src_msk = np.zeros_like(data, dtype=bool)
+    data = np.asarray(signal, dtype=np.float64)
     n_det, n_t = data.shape
+
     k = min(n_modes, min(n_det, n_t) - 1)
-    x = np.arange(n_t)
+    if k < 1:
+        raise ValueError("signal must have at least 2 rows and columns")
+    ds = int(min(10, 1 + (n_det // 10)))
+
+    src_msk = np.zeros(data.shape, dtype=bool)
     common_mode = data.copy()
+
+    x = np.arange(n_t)
     mad_to_sigma = 1 / ndtri(0.75)
+    eps = np.finfo(float).eps
 
-    for _ in range(n_iter):
+    for i in range(n_iter):
         filled = common_mode.copy()
-        for i in range(n_det):
-            good = ~src_msk[i]
+        residual = data - common_mode
+        for i in np.flatnonzero(src_msk.any(axis=1)):
+            good = ~src_msk[i] * np.isfinite(residual)
             if good.sum() > 1:
-                r = data[i] - common_mode[i]
-                filled[i, ~good] += np.interp(x[~good], x[good], r[good])
+                bad = ~good
+                filled[i, bad] += np.interp(x[bad], x[good], residual[i, good])
 
-        U, S, Vt = svds(filled, k=k)
-        if U is None:
-            break
-        order = np.argsort(S)[::-1]
-        U, S, Vt = U[:, order], S[order], Vt[order]
+        U, S, Vt = randomized_svd(
+            filled,
+            n_components=k,
+            n_oversamples=min(10, max(0, min(filled.shape) - k)),
+            random_state=i,
+            n_iter=2,  # type: ignore
+        )
         common_mode = (U * S) @ Vt
 
         r = data - common_mode
-        rr = np.where(src_msk, np.nan, r)
-        med = np.nanmedian(rr, axis=1, keepdims=True)
-        sigma = mad_to_sigma * np.nanmedian(np.abs(rr - med), axis=1, keepdims=True)
-        threshold = n_std * np.maximum(sigma, np.finfo(float).eps)
-        new_msk = r - med > threshold if positive_src else np.abs(r - med) > threshold
-        src_msk = (src_msk + new_msk).astype(bool)
+        rr = r[~src_msk][::ds]
+        med = np.median(rr, keepdims=True)
+        sigma = mad_to_sigma * np.median(np.abs(rr - med), keepdims=True)
+        threshold = n_std * np.maximum(sigma, eps)
+
+        if positive_src:
+            new_msk = r - med > threshold
+        else:
+            new_msk = np.abs(r - med) > threshold
+        src_msk *= new_msk
 
     return common_mode, src_msk
 
@@ -312,7 +318,7 @@ def blind_source_flag(aman, cfg, logger, info):
 def svd_source_flag(aman, cfg, logger, info):
     _ = info, logger
     common_mode, source_flag = iter_svd(
-        aman.signal, cfg.svd_modes, cfg.n_std, cfg.svd_iters, True
+        aman.signal, cfg.svd_modes, cfg.svd_iters, cfg.n_std, True
     )
     if cfg.iter_svd_sub:
         aman.signal -= common_mode
@@ -335,7 +341,10 @@ def get_source_flag(aman, source_flag_exp, cfg, logger, info, buffer) -> RangesM
         if word in aman:
             flags[word] = aman[word]
         elif word in flag_funcs:
-            flags[word] = flag_funcs[word](aman, cfg, logger, info)
+            try:
+                flags[word] = flag_funcs[word](aman, cfg, logger, info)
+            except:
+                flags[word] = RangesMatrix.ones(aman.signal.shape)
         else:
             raise ValueError(f"Unknown source flag: {word}")
     flags = {
@@ -460,6 +469,7 @@ def main():
             source_list=cfg.source_list,
             max_dur=cfg.max_dur,
             logger=logger,
+            cfg=cfg,
         ),
         get_jobstr,
         get_tags,
@@ -554,8 +564,9 @@ def main():
                 master_comm.barrier()
                 # To avoid multiproc issues where the database is locked we lock and unlock serially
                 to_save = (None, None, None)
-                logger.debug("Writing to db")
-                update_jobs_retry(jdb, [job], nproc * 10, logger)
+                if job is not None:
+                    logger.debug("Writing to db")
+                    update_jobs_retry(jdb, [job], nproc * 10, logger)
                 job = None
                 if j is not None:
                     with jdb.session_scope() as session:
@@ -644,7 +655,8 @@ def main():
 
                 # Downsample
                 aman.signal = np.asarray(aman.signal).astype(np.float32)
-                aman = downsample_obs(aman, cfg.ds)
+                if cfg.ds > 1:
+                    aman = downsample_obs(aman, cfg.ds)
 
                 # Filter
                 filt = tod_ops.filters.identity_filter()
@@ -660,7 +672,13 @@ def main():
                     "samps",
                     slice(cfg.trim_samps + aman.samps.offset, -1 * cfg.trim_samps),
                 )
-                logger.debug("TOD downsampled to shape %s", aman.signal.shape)
+
+                # Finite mask
+                aman = aman.restrict("dets", np.all(np.isfinite(aman.signal), axis=1))
+                logger.debug(
+                    "TOD processed, filtered, and downsampled to shape %s",
+                    aman.signal.shape,
+                )
 
                 # Source flags
                 source_name = source
@@ -673,7 +691,9 @@ def main():
                 elif source == "3c279":
                     source_name = "J194.0409868m5.79174024"
 
-                std_est = tod_ops.jumps.std_est(np.asarray(aman.sig_filt), ds=1)
+                std_est = tod_ops.jumps.std_est(
+                    np.asarray(aman.sig_filt), ds=int(1 + (cfg.min_samps // 100))
+                )
                 aman.wrap("std_est", std_est, [(0, "dets")])
                 if cfg.source_flag_exp != "" and (
                     cfg.src_msk
@@ -703,21 +723,17 @@ def main():
                                 tod=aman.restrict("dets", bmsk, in_place=False),
                                 signal=aman.signal[bmsk],
                                 source_flags=source_flag[bmsk],
-                                n_modes=cfg.svd_modes,
+                                n_modes=min(cfg.svd_modes, np.sum(bmsk) // 2),
                             )
 
                     if cfg.src_msk:
                         src_msk = source_flag.mask()
-                        start, stop = np.percentile(
-                            np.where(np.any(src_msk, 0))[0], [5, 95]
-                        )
-                        start = int(max(start - 3 * cfg.block_size, 0))
-                        stop = int(
-                            min(stop + 3 * cfg.block_size, cast(int, aman.samps.count))
-                        )
+                        sm = np.any(src_msk, 0)
                         det_msk = np.sum(src_msk, axis=1) >= cfg.min_samps / 2
                         msg = ""
-                        if np.sum(src_msk) == 0:
+                        start = 0
+                        stop = int(cast(int, aman.samps.count))
+                        if np.sum(sm) < cfg.min_samps:
                             if not args.plot_only:
                                 msg = "No samples flagged in source flags!"
                                 to_skip = True
@@ -725,17 +741,24 @@ def main():
                                 logger.warning(
                                     "No samples flagged! But running in plot_only mode so will continue with all samples"
                                 )
-                                start = 0
-                                stop = int(cast(int, aman.samps.count))
-                        if stop - start < cfg.min_samps:
-                            if not args.plot_only:
-                                msg = f"Too few samples flagged in source flags! {start} to {stop}"
-                                to_skip = True
-                            else:
-                                logger.debug(
-                                    "Only %s flagged samples! But running in plot_only mode so will continue",
-                                    stop - start,
+                        else:
+                            start, stop = np.percentile(np.where(sm)[0], [5, 95])
+                            start = int(max(start - 3 * cfg.block_size, 0))
+                            stop = int(
+                                min(
+                                    stop + 3 * cfg.block_size,
+                                    cast(int, aman.samps.count),
                                 )
+                            )
+                            if stop - start < cfg.min_samps:
+                                if not args.plot_only:
+                                    msg = f"Too few samples flagged in source flags! {start} to {stop}"
+                                    to_skip = True
+                                else:
+                                    logger.debug(
+                                        "Only %s flagged samples! But running in plot_only mode so will continue",
+                                        stop - start,
+                                    )
                         if to_skip:
                             logger.error("%s", msg)
                             set_tag(job, "message", msg)

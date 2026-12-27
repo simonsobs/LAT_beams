@@ -806,6 +806,7 @@ def make_summary_plots(
                 facet_kws={
                     "sharey": True,
                     "sharex": False,
+                    "ylim": (1e-4, None),
                 },
             )
             plot.set_axis_labels('r (")', r"Beam Profile")
@@ -1038,7 +1039,6 @@ def main():
         sys.exit()
 
     # Job DB
-    jdb = make_jobdb(None, data_dir, cfg.test_append)
     jdb, all_jobs = setup_jobs(
         comm,
         data_dir,
