@@ -1503,28 +1503,7 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/beam_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">878</span>
-<span class="normal">879</span>
-<span class="normal">880</span>
-<span class="normal">881</span>
-<span class="normal">882</span>
-<span class="normal">883</span>
-<span class="normal">884</span>
-<span class="normal">885</span>
-<span class="normal">886</span>
-<span class="normal">887</span>
-<span class="normal">888</span>
-<span class="normal">889</span>
-<span class="normal">890</span>
-<span class="normal">891</span>
-<span class="normal">892</span>
-<span class="normal">893</span>
-<span class="normal">894</span>
-<span class="normal">895</span>
-<span class="normal">896</span>
-<span class="normal">897</span>
-<span class="normal">898</span>
-<span class="normal">899</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">899</span>
 <span class="normal">900</span>
 <span class="normal">901</span>
 <span class="normal">902</span>
@@ -1539,7 +1518,28 @@
 <span class="normal">911</span>
 <span class="normal">912</span>
 <span class="normal">913</span>
-<span class="normal">914</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">apodized_disk</span><span class="p">(</span>
+<span class="normal">914</span>
+<span class="normal">915</span>
+<span class="normal">916</span>
+<span class="normal">917</span>
+<span class="normal">918</span>
+<span class="normal">919</span>
+<span class="normal">920</span>
+<span class="normal">921</span>
+<span class="normal">922</span>
+<span class="normal">923</span>
+<span class="normal">924</span>
+<span class="normal">925</span>
+<span class="normal">926</span>
+<span class="normal">927</span>
+<span class="normal">928</span>
+<span class="normal">929</span>
+<span class="normal">930</span>
+<span class="normal">931</span>
+<span class="normal">932</span>
+<span class="normal">933</span>
+<span class="normal">934</span>
+<span class="normal">935</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">apodized_disk</span><span class="p">(</span>
     <span class="n">imap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"... ny nx"</span><span class="p">],</span>
     <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">width</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -1800,7 +1800,7 @@ require the candidate peak to have sufficient integrated SNR within
                 <code>imap</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, (nx, ny)]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nx, ny&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -1816,7 +1816,7 @@ require the candidate peak to have sufficient integrated SNR within
                 <code>ivar</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, (nx, ny)]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nx, ny&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2521,28 +2521,7 @@ power spectrum.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/beam_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">843</span>
-<span class="normal">844</span>
-<span class="normal">845</span>
-<span class="normal">846</span>
-<span class="normal">847</span>
-<span class="normal">848</span>
-<span class="normal">849</span>
-<span class="normal">850</span>
-<span class="normal">851</span>
-<span class="normal">852</span>
-<span class="normal">853</span>
-<span class="normal">854</span>
-<span class="normal">855</span>
-<span class="normal">856</span>
-<span class="normal">857</span>
-<span class="normal">858</span>
-<span class="normal">859</span>
-<span class="normal">860</span>
-<span class="normal">861</span>
-<span class="normal">862</span>
-<span class="normal">863</span>
-<span class="normal">864</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">864</span>
 <span class="normal">865</span>
 <span class="normal">866</span>
 <span class="normal">867</span>
@@ -2553,7 +2532,28 @@ power spectrum.</p>
 <span class="normal">872</span>
 <span class="normal">873</span>
 <span class="normal">874</span>
-<span class="normal">875</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_corr_noise</span><span class="p">(</span>
+<span class="normal">875</span>
+<span class="normal">876</span>
+<span class="normal">877</span>
+<span class="normal">878</span>
+<span class="normal">879</span>
+<span class="normal">880</span>
+<span class="normal">881</span>
+<span class="normal">882</span>
+<span class="normal">883</span>
+<span class="normal">884</span>
+<span class="normal">885</span>
+<span class="normal">886</span>
+<span class="normal">887</span>
+<span class="normal">888</span>
+<span class="normal">889</span>
+<span class="normal">890</span>
+<span class="normal">891</span>
+<span class="normal">892</span>
+<span class="normal">893</span>
+<span class="normal">894</span>
+<span class="normal">895</span>
+<span class="normal">896</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_corr_noise</span><span class="p">(</span>
     <span class="n">ps2d</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"ny nx"</span><span class="p">],</span>
     <span class="n">lmap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"2 ny nx"</span><span class="p">],</span>
     <span class="n">lmin</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -2622,7 +2622,7 @@ power spectrum.</p>
                 <code>all_fits</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, nfits]</code>
+                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nfits&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2804,7 +2804,7 @@ Will have length <code>nfits</code>.</p>
                 <code>r</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nr&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2820,7 +2820,7 @@ Will have length <code>nfits</code>.</p>
                 <code>y</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nr&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -3053,7 +3053,7 @@ identified as hot are assigned zero inverse variance.</p>
                 <code>r</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nr&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -3069,7 +3069,7 @@ identified as hot are assigned zero inverse variance.</p>
                 <code>rprof</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nr&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -3248,28 +3248,7 @@ second contains the x-direction multipoles.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/beam_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 917</span>
-<span class="normal"> 918</span>
-<span class="normal"> 919</span>
-<span class="normal"> 920</span>
-<span class="normal"> 921</span>
-<span class="normal"> 922</span>
-<span class="normal"> 923</span>
-<span class="normal"> 924</span>
-<span class="normal"> 925</span>
-<span class="normal"> 926</span>
-<span class="normal"> 927</span>
-<span class="normal"> 928</span>
-<span class="normal"> 929</span>
-<span class="normal"> 930</span>
-<span class="normal"> 931</span>
-<span class="normal"> 932</span>
-<span class="normal"> 933</span>
-<span class="normal"> 934</span>
-<span class="normal"> 935</span>
-<span class="normal"> 936</span>
-<span class="normal"> 937</span>
-<span class="normal"> 938</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 938</span>
 <span class="normal"> 939</span>
 <span class="normal"> 940</span>
 <span class="normal"> 941</span>
@@ -3405,7 +3384,28 @@ second contains the x-direction multipoles.</p>
 <span class="normal">1071</span>
 <span class="normal">1072</span>
 <span class="normal">1073</span>
-<span class="normal">1074</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_map_noise</span><span class="p">(</span>
+<span class="normal">1074</span>
+<span class="normal">1075</span>
+<span class="normal">1076</span>
+<span class="normal">1077</span>
+<span class="normal">1078</span>
+<span class="normal">1079</span>
+<span class="normal">1080</span>
+<span class="normal">1081</span>
+<span class="normal">1082</span>
+<span class="normal">1083</span>
+<span class="normal">1084</span>
+<span class="normal">1085</span>
+<span class="normal">1086</span>
+<span class="normal">1087</span>
+<span class="normal">1088</span>
+<span class="normal">1089</span>
+<span class="normal">1090</span>
+<span class="normal">1091</span>
+<span class="normal">1092</span>
+<span class="normal">1093</span>
+<span class="normal">1094</span>
+<span class="normal">1095</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_map_noise</span><span class="p">(</span>
     <span class="n">imap_centered</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"... ny nx"</span><span class="p">],</span>
     <span class="n">ivar</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">ndmap</span><span class="p">,</span> <span class="s2">"... ny nx"</span><span class="p">],</span>
     <span class="n">r</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"nr"</span><span class="p">],</span>
@@ -3599,7 +3599,7 @@ second contains the x-direction multipoles.</p>
                 <code>fits</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, nfits]</code>
+                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nfits&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -3620,8 +3620,8 @@ See <code>load_beam_fits_from_jobs</code> for details on the structure.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of collumns in <code>fits</code> or the obsdb to split by,
-should be one string with <code>+</code> to seperate collumn names.</p>
+                <p>List of columns in <code>fits</code> or the obsdb to split by,
+separated by <code>+</code>.</p>
               </div>
             </td>
             <td>
@@ -3653,7 +3653,7 @@ should be one string with <code>+</code> to seperate collumn names.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>How many decimal places to round numeric collumns to.</p>
+                <p>How many decimal places to round numeric columns to.</p>
               </div>
             </td>
             <td>
@@ -3665,20 +3665,23 @@ should be one string with <code>+</code> to seperate collumn names.</p>
                 <code>metasplits</code>
             </td>
             <td>
-                  <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="tuple">tuple</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="str">str</span> | <span title="float">float</span>]]]</code>
+                  <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="tuple">tuple</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="str">str</span> | <span title="float">float</span>] | <span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="str">str</span> | <span title="float">float</span>]]]]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A method of defining a collumn that matches against values
-from a normal split collumn. Each entry should have some <code>name</code>
+                <p>A method of defining a column that matches against values
+from a normal split column. Each entry should have some <code>name</code>
 as the key, which then maps to a tuple. The first element of
 the tuple should be the split we are matching against and the
-second should be a list of values to match. In the output split_vec
-anything that matches will have <code>name</code> in the split and anything
-that does not match will have <code>NOMATCH</code>.
-If you want to match against a numeric range instaed then
-the <code>list</code> should be a two element float list that defines the range
-<code>[low, high)</code>.</p>
+second should be either a list of values to match or a dictionary
+of named lists of values to match. If a list is provided, anything
+that matches will have <code>name</code> in the output split_vec and anything
+that does not match will have <code>NOMATCH</code>. If a dictionary is provided,
+matching values will instead have the corresponding dictionary key
+in the output split_vec. If multiple lists match, the first match
+is used. If you want to match against a numeric range instead,
+the <code>list</code> should be a two element float list that defines the
+range <code>[low, high)</code>.</p>
               </div>
             </td>
             <td>
@@ -3700,12 +3703,12 @@ the <code>list</code> should be a two element float list that defines the range
       <tbody>
           <tr class="doc-section-item">
 <td><code>split_vec</code></td>            <td>
-                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, nfits]</code>
+                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nfits&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Array of strings containing the values from the split collumns.
-Values are in the same order as <code>split</code> and are seperated by <code>+</code>s.</p>
+                <p>Array of strings containing the values from the split columns.
+Values are in the same order as <code>split</code> and separated by <code>+</code>.</p>
               </div>
             </td>
           </tr>
@@ -3715,38 +3718,7 @@ Values are in the same order as <code>split</code> and are seperated by <code>+<
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/beam_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">724</span>
-<span class="normal">725</span>
-<span class="normal">726</span>
-<span class="normal">727</span>
-<span class="normal">728</span>
-<span class="normal">729</span>
-<span class="normal">730</span>
-<span class="normal">731</span>
-<span class="normal">732</span>
-<span class="normal">733</span>
-<span class="normal">734</span>
-<span class="normal">735</span>
-<span class="normal">736</span>
-<span class="normal">737</span>
-<span class="normal">738</span>
-<span class="normal">739</span>
-<span class="normal">740</span>
-<span class="normal">741</span>
-<span class="normal">742</span>
-<span class="normal">743</span>
-<span class="normal">744</span>
-<span class="normal">745</span>
-<span class="normal">746</span>
-<span class="normal">747</span>
-<span class="normal">748</span>
-<span class="normal">749</span>
-<span class="normal">750</span>
-<span class="normal">751</span>
-<span class="normal">752</span>
-<span class="normal">753</span>
-<span class="normal">754</span>
-<span class="normal">755</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">755</span>
 <span class="normal">756</span>
 <span class="normal">757</span>
 <span class="normal">758</span>
@@ -3782,12 +3754,35 @@ Values are in the same order as <code>split</code> and are seperated by <code>+<
 <span class="normal">788</span>
 <span class="normal">789</span>
 <span class="normal">790</span>
-<span class="normal">791</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_split_vec</span><span class="p">(</span>
+<span class="normal">791</span>
+<span class="normal">792</span>
+<span class="normal">793</span>
+<span class="normal">794</span>
+<span class="normal">795</span>
+<span class="normal">796</span>
+<span class="normal">797</span>
+<span class="normal">798</span>
+<span class="normal">799</span>
+<span class="normal">800</span>
+<span class="normal">801</span>
+<span class="normal">802</span>
+<span class="normal">803</span>
+<span class="normal">804</span>
+<span class="normal">805</span>
+<span class="normal">806</span>
+<span class="normal">807</span>
+<span class="normal">808</span>
+<span class="normal">809</span>
+<span class="normal">810</span>
+<span class="normal">811</span>
+<span class="normal">812</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_split_vec</span><span class="p">(</span>
     <span class="n">fits</span><span class="p">:</span> <span class="n">Shaped</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"nfits"</span><span class="p">],</span>
     <span class="n">split</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">ctx</span><span class="p">:</span> <span class="n">Context</span><span class="p">,</span>
     <span class="n">round_to</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
-    <span class="n">metasplits</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{},</span>
+    <span class="n">metasplits</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span>
+        <span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="nb">float</span><span class="p">]]]</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="p">{},</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Shaped</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"nfits"</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Get an array of metadata to split fits by.</span>
@@ -3798,29 +3793,32 @@ Values are in the same order as <code>split</code> and are seperated by <code>+<
 <span class="sd">        The fits to get values from.</span>
 <span class="sd">        See `load_beam_fits_from_jobs` for details on the structure.</span>
 <span class="sd">    split : str</span>
-<span class="sd">        List of collumns in `fits` or the obsdb to split by,</span>
-<span class="sd">        should be one string with `+` to seperate collumn names.</span>
+<span class="sd">        List of columns in `fits` or the obsdb to split by,</span>
+<span class="sd">        separated by `+`.</span>
 <span class="sd">    ctx : Context</span>
 <span class="sd">        Context used to lookup values from the obsdb.</span>
 <span class="sd">    round_to : int</span>
-<span class="sd">        How many decimal places to round numeric collumns to.</span>
-<span class="sd">    metasplits : dict[str, tuple[str, list[str | float]]]</span>
-<span class="sd">        A method of defining a collumn that matches against values</span>
-<span class="sd">        from a normal split collumn. Each entry should have some `name`</span>
+<span class="sd">        How many decimal places to round numeric columns to.</span>
+<span class="sd">    metasplits : dict[str, tuple[str, list[str | float] | dict[str, list[str | float]]]]</span>
+<span class="sd">        A method of defining a column that matches against values</span>
+<span class="sd">        from a normal split column. Each entry should have some `name`</span>
 <span class="sd">        as the key, which then maps to a tuple. The first element of</span>
 <span class="sd">        the tuple should be the split we are matching against and the</span>
-<span class="sd">        second should be a list of values to match. In the output split_vec</span>
-<span class="sd">        anything that matches will have `name` in the split and anything</span>
-<span class="sd">        that does not match will have `NOMATCH`.</span>
-<span class="sd">        If you want to match against a numeric range instaed then</span>
-<span class="sd">        the `list` should be a two element float list that defines the range</span>
-<span class="sd">        `[low, high)`.</span>
+<span class="sd">        second should be either a list of values to match or a dictionary</span>
+<span class="sd">        of named lists of values to match. If a list is provided, anything</span>
+<span class="sd">        that matches will have `name` in the output split_vec and anything</span>
+<span class="sd">        that does not match will have `NOMATCH`. If a dictionary is provided,</span>
+<span class="sd">        matching values will instead have the corresponding dictionary key</span>
+<span class="sd">        in the output split_vec. If multiple lists match, the first match</span>
+<span class="sd">        is used. If you want to match against a numeric range instead,</span>
+<span class="sd">        the `list` should be a two element float list that defines the</span>
+<span class="sd">        range `[low, high)`.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    split_vec : Shaped[np.ndarray, "nfits"]</span>
-<span class="sd">        Array of strings containing the values from the split collumns.</span>
-<span class="sd">        Values are in the same order as `split` and are seperated by `+`s.</span>
+<span class="sd">        Array of strings containing the values from the split columns.</span>
+<span class="sd">        Values are in the same order as `split` and separated by `+`.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">fits</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Unknown fits format!"</span><span class="p">)</span>
@@ -3829,26 +3827,11 @@ Values are in the same order as <code>split</code> and are seperated by <code>+<
     <span class="n">split_vecs</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">spl</span> <span class="ow">in</span> <span class="n">split</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"+"</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">spl</span> <span class="ow">in</span> <span class="n">metasplits</span><span class="p">:</span>
-            <span class="c1"># Structure of metasplits name -&gt; (spl, (vals))</span>
-            <span class="n">split_vec</span> <span class="o">=</span> <span class="n">_get_vec</span><span class="p">(</span><span class="n">metasplits</span><span class="p">[</span><span class="n">spl</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">fits</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">round_to</span><span class="p">)</span>
-            <span class="n">split_vec</span> <span class="o">=</span> <span class="n">split_vec</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"U</span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">spl</span><span class="p">),</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="nb">int</span><span class="p">(</span><span class="n">split_vec</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span><span class="o">/</span><span class="mi">4</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="p">(</span>
-                <span class="nb">len</span><span class="p">(</span><span class="n">metasplits</span><span class="p">[</span><span class="n">spl</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span> <span class="o">==</span> <span class="mi">2</span>
-                <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">metasplits</span><span class="p">[</span><span class="n">spl</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">float</span>
-            <span class="p">):</span>
-                <span class="n">svf</span> <span class="o">=</span> <span class="n">split_vec</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
-                <span class="n">msk</span> <span class="o">=</span> <span class="p">(</span><span class="n">svf</span> <span class="o">&gt;=</span> <span class="n">metasplits</span><span class="p">[</span><span class="n">spl</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="n">svf</span> <span class="o">&lt;</span> <span class="n">metasplits</span><span class="p">[</span><span class="n">spl</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">msk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">split_vec</span><span class="p">,</span> <span class="n">metasplits</span><span class="p">[</span><span class="n">spl</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span>
-            <span class="n">split_vec</span><span class="p">[</span><span class="n">msk</span><span class="p">]</span> <span class="o">=</span> <span class="n">spl</span>
-            <span class="n">split_vec</span><span class="p">[</span><span class="o">~</span><span class="n">msk</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"NOMATCH"</span>
+            <span class="n">split_vec</span> <span class="o">=</span> <span class="n">_get_metasplit_vec</span><span class="p">(</span><span class="n">spl</span><span class="p">,</span> <span class="n">fits</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">round_to</span><span class="p">,</span> <span class="n">metasplits</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">split_vec</span> <span class="o">=</span> <span class="n">_get_vec</span><span class="p">(</span><span class="n">spl</span><span class="p">,</span> <span class="n">fits</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">round_to</span><span class="p">)</span>
-        <span class="n">split_vecs</span> <span class="o">+=</span> <span class="p">[</span><span class="n">split_vec</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)]</span>
+        <span class="n">split_vecs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">split_vec</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>
     <span class="n">split_vecs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">split_vecs</span><span class="p">)</span>
-
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"+"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">split_vecs</span><span class="p">])</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -3975,28 +3958,7 @@ in <code>ps2d</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/beam_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">794</span>
-<span class="normal">795</span>
-<span class="normal">796</span>
-<span class="normal">797</span>
-<span class="normal">798</span>
-<span class="normal">799</span>
-<span class="normal">800</span>
-<span class="normal">801</span>
-<span class="normal">802</span>
-<span class="normal">803</span>
-<span class="normal">804</span>
-<span class="normal">805</span>
-<span class="normal">806</span>
-<span class="normal">807</span>
-<span class="normal">808</span>
-<span class="normal">809</span>
-<span class="normal">810</span>
-<span class="normal">811</span>
-<span class="normal">812</span>
-<span class="normal">813</span>
-<span class="normal">814</span>
-<span class="normal">815</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">815</span>
 <span class="normal">816</span>
 <span class="normal">817</span>
 <span class="normal">818</span>
@@ -4021,7 +3983,28 @@ in <code>ps2d</code>.</p>
 <span class="normal">837</span>
 <span class="normal">838</span>
 <span class="normal">839</span>
-<span class="normal">840</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_white_noise</span><span class="p">(</span>
+<span class="normal">840</span>
+<span class="normal">841</span>
+<span class="normal">842</span>
+<span class="normal">843</span>
+<span class="normal">844</span>
+<span class="normal">845</span>
+<span class="normal">846</span>
+<span class="normal">847</span>
+<span class="normal">848</span>
+<span class="normal">849</span>
+<span class="normal">850</span>
+<span class="normal">851</span>
+<span class="normal">852</span>
+<span class="normal">853</span>
+<span class="normal">854</span>
+<span class="normal">855</span>
+<span class="normal">856</span>
+<span class="normal">857</span>
+<span class="normal">858</span>
+<span class="normal">859</span>
+<span class="normal">860</span>
+<span class="normal">861</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_white_noise</span><span class="p">(</span>
     <span class="n">ps2d</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"ny nx"</span><span class="p">],</span>
     <span class="n">lmap</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"2 ny nx"</span><span class="p">],</span>
     <span class="n">lmin</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -4163,7 +4146,7 @@ Jobs should be of jclass <code>fit_map</code>.</p>
       <tbody>
           <tr class="doc-section-item">
 <td><code>all_fits</code></td>            <td>
-                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, nfits]</code>
+                  <code><span title="jaxtyping.Shaped">Shaped</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nfits&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4492,7 +4475,7 @@ initial estimates.</p>
                 <code>r</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_radial]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, &#39;n_radial&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4508,7 +4491,7 @@ initial estimates.</p>
                 <code>prof</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_radial]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, &#39;n_radial&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4524,7 +4507,7 @@ initial estimates.</p>
                 <code>prof_interp</code>
             </td>
             <td>
-                  <code><span title="typing.Callable">Callable</span>[[<span title="jaxtyping.Float">Float</span>[NDArray, n_radial]], <span title="jaxtyping.Float">Float</span>[NDArray, n_radial]]</code>
+                  <code><span title="typing.Callable">Callable</span>[[<span title="jaxtyping.Float">Float</span>[NDArray, &#39;n_radial&#39;]], <span title="jaxtyping.Float">Float</span>[NDArray, &#39;n_radial&#39;]]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4625,7 +4608,7 @@ If <code>False</code>, constrain the offset to zero.</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>r_lim</code></td>            <td>
-                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_valid]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, &#39;n_valid&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4635,7 +4618,7 @@ If <code>False</code>, constrain the offset to zero.</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>prof_norm</code></td>            <td>
-                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_valid]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, &#39;n_valid&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4646,7 +4629,7 @@ If <code>False</code>, constrain the offset to zero.</p>
           </tr>
           <tr class="doc-section-item">
 <td><code>stack_prof</code></td>            <td>
-                  <code><span title="jaxtyping.Float">Float</span>[NDArray, n_valid]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[NDArray, &#39;n_valid&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -4661,28 +4644,7 @@ If <code>False</code>, constrain the offset to zero.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>lat_beams/beam_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1084</span>
-<span class="normal">1085</span>
-<span class="normal">1086</span>
-<span class="normal">1087</span>
-<span class="normal">1088</span>
-<span class="normal">1089</span>
-<span class="normal">1090</span>
-<span class="normal">1091</span>
-<span class="normal">1092</span>
-<span class="normal">1093</span>
-<span class="normal">1094</span>
-<span class="normal">1095</span>
-<span class="normal">1096</span>
-<span class="normal">1097</span>
-<span class="normal">1098</span>
-<span class="normal">1099</span>
-<span class="normal">1100</span>
-<span class="normal">1101</span>
-<span class="normal">1102</span>
-<span class="normal">1103</span>
-<span class="normal">1104</span>
-<span class="normal">1105</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1105</span>
 <span class="normal">1106</span>
 <span class="normal">1107</span>
 <span class="normal">1108</span>
@@ -4761,7 +4723,28 @@ If <code>False</code>, constrain the offset to zero.</p>
 <span class="normal">1181</span>
 <span class="normal">1182</span>
 <span class="normal">1183</span>
-<span class="normal">1184</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">norm_prof_to_ref</span><span class="p">(</span>
+<span class="normal">1184</span>
+<span class="normal">1185</span>
+<span class="normal">1186</span>
+<span class="normal">1187</span>
+<span class="normal">1188</span>
+<span class="normal">1189</span>
+<span class="normal">1190</span>
+<span class="normal">1191</span>
+<span class="normal">1192</span>
+<span class="normal">1193</span>
+<span class="normal">1194</span>
+<span class="normal">1195</span>
+<span class="normal">1196</span>
+<span class="normal">1197</span>
+<span class="normal">1198</span>
+<span class="normal">1199</span>
+<span class="normal">1200</span>
+<span class="normal">1201</span>
+<span class="normal">1202</span>
+<span class="normal">1203</span>
+<span class="normal">1204</span>
+<span class="normal">1205</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">norm_prof_to_ref</span><span class="p">(</span>
     <span class="n">r</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"n_radial"</span><span class="p">],</span>
     <span class="n">prof</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"n_radial"</span><span class="p">],</span>
     <span class="n">prof_interp</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span>
@@ -5395,7 +5378,7 @@ If the SNR chech is not passed then <code>None</code> is returned.</p>
       <tbody>
           <tr class="doc-section-item">
 <td><code>radialprofile</code></td>            <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nr]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nr&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5845,7 +5828,7 @@ This uses aperture photometry to handle bias from the background of the map.</p>
                 <code>az</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nx]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nx&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5861,7 +5844,7 @@ This uses aperture photometry to handle bias from the background of the map.</p>
                 <code>el</code>
             </td>
             <td>
-                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, nx]</code>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="numpy.ndarray">ndarray</span>, &#39;nx&#39;]</code>
             </td>
             <td>
               <div class="doc-md-description">
