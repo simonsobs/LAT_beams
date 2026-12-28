@@ -5,7 +5,6 @@ Functions for producing source maps.
 import glob
 import logging
 import os
-import sys
 import time
 from argparse import Namespace
 from typing import Optional, cast
@@ -536,7 +535,6 @@ def make_ml_map(
             t1 = time.time()
 
         logger.info("Done with ML map")
-        sys.exit()
         if step is None:
             raise ValueError("Mapmaker ran 0 steps!")
         for signal, val in zip(signals, step.x):
