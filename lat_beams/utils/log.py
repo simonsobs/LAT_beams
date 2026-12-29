@@ -22,6 +22,13 @@ except ImportError:
 LoggerLike = logging.Logger | logging.LoggerAdapter[logging.Logger]
 
 
+class ExtraFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        if not hasattr(record, "extra"):
+            record.extra = ""
+        return True
+
+
 def init_log(
     level: int = logging.DEBUG, comm: Optional["Comm"] = comm
 ) -> logging.LoggerAdapter:
@@ -69,6 +76,7 @@ def init_log(
     fmt = "%(rank)3d %(wmins)7.2f %(resmem)5.2f %(mem)5.2f %(memmax)5.2f %(message)s%(extra)s"
     logger = init(level, rank=rank, fmt=fmt)
     for handler in logger.handlers:
+        handler.addFilter(ExtraFilter())
         if isinstance(handler.formatter, ColoredFormatter):
             handler.formatter.colors = default_colfun
     logger = logging.LoggerAdapter(logger, {"extra": ""})
